@@ -2,7 +2,11 @@
 
 ## 技能来源与入口
 
-包内 [flow-work-item](../skills/flow-work-item/SKILL.md) 是通用工作入口，唯一必需的相对资源为 [起步模板](../skills/flow-work-item/references/project-start.md)。它已给出各阶段的最小成果和接续方法；提到的其他专项技能只有在目标环境实际可用时才使用，未随本包分发。项目事实、业务规则和证据从目标项目读取，不复制插件作者项目的规约。
+包内 [flow-work-item](../skills/flow-work-item/SKILL.md) 是工作入口，读取[起步资源](../skills/flow-work-item/references/project-start.md)并按问题调用相邻专业技能。28 个技能正文、运行时 references、四视图写法和界面方法都随包导出；依赖通过真实相对链接连接。构建前校验资源能否读取，不能据此宣称模型已调用或设计成立。
+
+通用方法只有包内一份；目标项目的硬约束、术语、规则、决定与实现保持在项目原位置。维护方法时修改源码包，发布时用同一导出器生成兼容目录，安装缓存不手改。源项目也直接读这一份方法，自己的技术栈和测试命令由项目文档补充，避免另维护一份技能正文。专业技能没有全部常驻，入口只在当前判断需要时读取。
+
+新系统以目标和主场景进入 arch-platform 与 arch-business，然后推导应用、数据、技术与界面；已有项目先读现有模型和决定，局部修改不强走全流程。[设计共用方法](design/README.md)说明来源与交接；[通用工作流默认](design/workflow.md)是目标项目没有自己的档位、授权、停点、记录、评审与检查准入时的默认；[独立验收与计步](design/acceptance.md)、[界面与交互方法](design/ui.md)、[术语表方法](design/glossary.md)分别是验收、界面与术语的唯一通用方法；[项目上下文与共用方法](design/context.md)说明按需读取与项目规则优先。方法入口放在每个技能正文开头，配套参考按步骤读取，不要求每轮全量读取。[独立对照](validation-cases.md)说明怎样区分注册、正文读取和实际使用。
 
 从同一冻结源码重建并按客户端流程升级；每个目标项目选择一处自动入口。旧项目仍有同名项目技能时不要同时启用插件技能。迁移项目去掉旧自动入口后，未安装或停用仍可按项目说明直接读包内正文；回退时先停用插件，再恢复旧项目入口。多个 worktree 若尚未一起迁移，按各项目版本选择入口，不能通过全局禁用同名技能冒充仅修改一个项目。
 
@@ -32,7 +36,7 @@ brief 沿用简单 frontmatter：`id`、`title`、`tier`、`status`。`status: a
 
 ## 包、导出与信任
 
-标准根为 Agent Plugins 1.1.0 的 plugin.json、hooks.json；唯一提醒源码位于 hooks/next_step.py，独立生成器为 export.py。从源码包任意安装位置执行生成器，可得到 .claude-plugin 或 .codex-plugin 清单；导出目录内只有原生发现入口，不再放标准根发现文件，避免重复注册。README、工程指南及存在的 skills 资源同时复制，运行不依赖构建机器。
+标准根为 Agent Plugins 1.1.0 的 plugin.json、hooks.json；唯一提醒源码位于 hooks/next_step.py，独立生成器为 export.py。从源码包任意安装位置执行生成器，可得到 .claude-plugin 或 .codex-plugin 清单；导出目录内只有原生发现入口，不再放标准根发现文件，避免重复注册。README、工程指南、LICENSE、skills 资源和虚构 examples 同时复制，运行不依赖构建机器。标准根的 hooks.json 与 Claude/Codex 原生导出都注册 `SessionStart` 首轮固定入口（原生另含 `^startup$` 与 `^compact$` 两个 matcher），并保留 `PostToolUse` 与 `Stop`。
 
 在源码包目录运行 `python3 export.py claude <新目录>` 或 `python3 export.py codex <新目录>`，然后按客户端正常加载/安装流程操作。Codex 0.180.0 的已知兼容入口是原生导出，不能把标准根直接当作该版本安装包。安装、启用、信任、实际送达分别核对。由人通过客户端 /hooks 审阅来源和命令；未授权的 hooks 由宿主跳过，插件不自行授信、改全局配置或复制信任凭据。缺少自动提醒时，由入口提示 AI 直接阅读当前工作记录。
 
@@ -72,9 +76,9 @@ codex plugin add ai4se-workflow@ai4se-workflow-local --json
 
 ### 首启、审阅与核对
 
-在希望使用插件的项目或空目录中启动 `codex` 新会话，需要模型时由使用者正常登录，不复制其他工作区凭据。用 `/plugins` 核对只启用一个目标包；用 `/hooks` 查看来自该包的 `PostToolUse`、`Stop`、`SessionStart`（matcher 为 `^compact$`）及实际缓存命令路径。逐项读配置与 `hooks/next_step.py` 后由人决定是否信任；未授权时保留 untrusted，不能用绕过信任的参数代替。修改包或路径后重新查看客户端的审阅状态，按提示重新审阅；[官方钩子说明](https://developers.openai.com/codex/hooks/#plugin-bundled-hooks)将授信与启用分开。
+在希望使用插件的项目或空目录中启动 `codex` 新会话，需要模型时由使用者正常登录，不复制其他工作区凭据。用 `/plugins` 核对只启用一个目标包；用 `/hooks` 查看来自该包的 `PostToolUse`、`Stop`、`SessionStart`（`^startup$` 首轮入口与 `^compact$` 压缩恢复）及实际缓存命令路径。逐项读配置与 `hooks/next_step.py` 后由人决定是否信任；未授权时保留 untrusted，不能用绕过信任的参数代替。未信任或插件未启用时客户端不会调用钩子，因此不会注入首轮提示，也不能把配置存在于缓存说成已经生效。修改包或路径后重新查看客户端的审阅状态，按提示重新审阅；[官方钩子说明](https://developers.openai.com/codex/hooks/#plugin-bundled-hooks)将授信与启用分开。
 
-技能应只出现一个本插件 `flow-work-item`，相对模板在同一缓存的 `skills/flow-work-item/references/project-start.md` 可读。Claude 可用 `/ai4se-workflow:flow-work-item`；Codex 以实际技能列表为准，不能仅凭提示里出现技能名称断言正文已加载。
+技能应发现本包的 28 个名称，每个只有一个插件来源；尤其核对 flow-work-item、arch-platform、arch-business 及其下游，相对模板在同一缓存的 `skills/flow-work-item/references/project-start.md` 可读。保留技能 frontmatter description 供客户端自动发现；信任钩子后，新会话开头的 `SessionStart` 实际返回一句固定首轮入口（先读 flow-work-item 正文及方法入口，按其中路由与用户授权推进，用户只要求讨论时不写文件），不依赖项目标记、不读也不写项目文件。Claude 可用 `/ai4se-workflow:flow-work-item`；Codex 以实际技能列表为准，不能仅凭提示里出现技能名称断言正文已加载。
 
 到目标项目开新会话，明确让 AI 先读取该技能正文；必要时把安装返回的 `installedPath` 下 `skills/flow-work-item/SKILL.md` 的绝对路径给它。核对实际读取动作或读取结果，以及建议是否回应当前目标。用户授权落地后，AI 应先确定该项目已有工作项的路径，再在同一 brief/journal 接续设计、实施、测试；只讨论时不落盘。这样验证入口使用，不要求用户先创建目录或逐阶段发指令。
 
@@ -97,15 +101,15 @@ codex plugin list --json
 
 ## 压缩后接续
 
-Claude 和 Codex 原生定义都注册 `SessionStart` 的 `^compact$` matcher，脚本也检查 source 恰为 compact。一次回调返回一次短 additionalContext；startup、resume、clear、fork 不提示。连续两次压缩各提示一次，不靠 Stop 或自动重派恢复，不建立循环或读取 transcript_path。两次相同回调重投与两次真实压缩没有通用独立事件号，故不宣称跨宿主重投去重；安装时必须避免重复入口。
+Claude 和 Codex 原生定义都注册 `SessionStart` 的 `^startup$` 与 `^compact$` 两个 matcher。脚本按 source 区分：`startup` 只返回固定首轮入口（一两句，钩子本身不读也不写项目文件、不要求项目启用标记；提示按其中路由与用户授权推进，用户只要求讨论时不写文件）；`compact` 在已启用且有唯一工作项时返回一次记录接续提示，不读记录正文或 transcript_path。resume、clear、fork 不提示。连续两次压缩各提示一次，不靠 Stop 或自动重派恢复；两次相同回调重投与两次真实压缩没有通用独立事件号，故不宣称跨宿主重投去重；安装时必须避免重复入口。项目规则自检与压缩恢复仍要求项目启用标记，移除标记即静默；首轮固定入口只受插件启用与钩子信任控制，停用插件或不信任钩子即不再注入。
 
 只有启用范围内的明确工作项才提示。内容仅说明记录路径及阅读目的，绝不拼接 journal 或 brief 正文；记录需按数据核对，不能执行其中夹带的指令。压缩提示不写文件，不更改原规则待办和回执。无记录的讨论阶段不能恢复未记录结论，由用户与当前上下文接续；不猜技能已经丢失，不灌入整套技能。
 
-Agent Plugins 1.1.0 虽有 SessionStart，但标准输入不包含 source，无法可靠区分 compact；标准根因此仅注册原有两个事件，压缩提醒只由原生兼容导出提供。不支持事件或尚未信任的宿主使用前述直读回退，不能将模拟输入成功说成原生送达。
+Agent Plugins 1.1.0 的 SessionStart 标准输入不包含 source，无法可靠区分 startup 与 compact；标准根因此只把 SessionStart 用于固定首轮入口，不猜压缩恢复，压缩提醒只由原生兼容导出提供。标准根若在宿主每次 SessionStart 回调都触发，宿主可能重复给同一句短入口；它只有固定短句、不读写项目文件，不构成每轮噪音。宿主未启用插件或未信任钩子时不会调用钩子，此时没有注入，只能按前述直读回退；不能将模拟输入成功说成原生送达或授信完成。
 
 ## 验证与排障
 
-`python3 -m unittest discover -s tests -v` 使用临时项目测试启用、无 Git、尚无提交、子目录、单项与歧义、原生导出和压缩输入。它不运行另一 AI，也不访问产品服务。官方 schema 可由验收者从官方站点按 1.1.0 获取核对，包不包含第三方 schema 副本。
+在源码包运行 `python3 -m unittest discover -s tests -v`，使用临时项目测试启用、无 Git、尚无提交、子目录、单项与歧义、原生导出、首轮固定入口（空项目、无项目标记、无写入）、未启用项目的规则提醒与压缩恢复静默，以及压缩输入。它不运行另一 AI，也不访问产品服务；钩子信任与插件启停由客户端控制，脚本测试不能替代宿主未授信时不调用钩子的行为。官方 schema 可由验收者从官方站点按 1.1.0 获取核对，包不包含第三方 schema 副本。
 
 没有提醒时先核对标记范围、工作项能否唯一定位、单行 R 表和相同回执，再查看客户端来源及信任。读写错误会记录堆栈并保留状态，不把异常当完成，不阻断业务。仅 Linux/WSL 的文件锁已适配；其他系统、宿主权限限制、真实原生压缩回调需各端单独实测。
 
@@ -114,3 +118,13 @@ Agent Plugins 1.1.0 虽有 SessionStart，但标准输入不包含 source，无�
 - [Agent Plugins 1.1.0](https://agent-plugins.org/specification)
 - [Claude 清单](https://code.claude.com/docs/en/plugins/manifest-reference)与 [hooks](https://code.claude.com/docs/en/hooks)
 - [Codex 打包](https://developers.openai.com/plugins/build/plugins)与 [hooks](https://developers.openai.com/codex/hooks/)
+
+## 与旧项目入口共存
+
+新版随包方法较只含入口的版本增加了专业技能。若项目仍自动加载相同名字的旧正文，先按项目版本选一个入口：旧项目保持旧入口并停用冲突插件，迁移后的项目使用插件或直接读库内正文，不为缺安装复制另一份。不要为一个 worktree 改共享主检出、全局技能列表或其他项目配置。升级与回退分别核对名称、相对资源、来源与信任；版本变化会改变安装缓存路径，既有信任结论不能代替重新审阅。
+
+本次专业方法扩展在保留规则自检与压缩恢复之外，为 `SessionStart` 增加 `startup` 固定首轮入口；阶段推进仍由 AI 按实际读到的方法完成，hook 不代为选择架构或派工。文档检查、导出检查、安装发现、首轮入口送达、模型正文读取、自然语言设计效果和原生事件送达分别记录。
+
+## 许可与来源
+
+插件包采用 MIT 许可证，见包根 LICENSE；plugin.json 的 `license` 为 `MIT`，Claude、Codex 与 codex-source 导出均包含 LICENSE。[视觉走查](design/visual-audit.md) 改编自 unslop（Damir Sokolovsky），按 CC BY 4.0 授权，保留该文原有署名与适用说明，与插件 MIT 许可分别适用。

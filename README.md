@@ -1,21 +1,62 @@
 # AI Collaboration Workflow Plugins
 
-本仓库是插件索引，每个顶层目录对应一个插件。
+本仓库是插件索引，每个顶层目录对应一个插件，按完整包放置。
 
-| 插件 | 版本 | 用途 | 安装入口 |
+| 插件 | 版本 | 用途 | 入口 |
 | --- | --- | --- | --- |
-| AI4SE Workflow Plugin | 0.3.0-rc.5 · 团队试用 | 工作项接续、业务规则自检与压缩后恢复提醒 | [快速开始](ai4se-workflow/README.md#快速开始) · [工程指南](ai4se-workflow/docs/guide.md) |
+| AI4SE Workflow Plugin | 0.4.0-rc.2 · 团队试用 | 从业务建模到四视图设计、实施验证与工作接续的方法和轻量提醒 | [插件说明](ai4se-workflow/README.md) · [快速开始](ai4se-workflow/README.md#快速开始) · [工程指南](ai4se-workflow/docs/guide.md) |
 
-取得 `https://github.com/abbish/aicollab-workflow-plugins` 的源码后，进入 `ai4se-workflow/`，按快速开始的三步生成本地来源、注册并安装。环境前提是 Linux/WSL、Python 3.12+；Codex 安装已在 CLI 0.180.0 核对，已有 Git 项目还需 Git。Claude 的同源导出和加载入口见快速开始。使用时在自己的项目或空目录开新会话，并按说明让 AI 读取技能正文。
+## 包内容
 
-完整插件包含一个工作入口技能和事件钩子；只加入技能不会安装钩子。安装、登录、启用和钩子信任分别核对：本地安装不需要借用任何人的登录材料，使用模型时本人正常登录，钩子由本人审阅后决定是否信任。旧插件、项目级同名入口与新插件避免混装。
+`ai4se-workflow/` 是完整插件包，包含 28 个技能与事件钩子：
 
-只停用一个项目时移除该项目的 `.agents/ai4se-workflow.enabled`；技能仍可阅读。完整卸载与更新命令见[停用、卸载与更新](ai4se-workflow/docs/guide.md#停用卸载与更新)，会影响当前客户端用户下使用同一插件的其他会话。
+- 工作入口：`flow-work-item`，按问题读取其他技能与相对参考。
+- 主线流程：`flow-plan`、`flow-research`、`flow-implement`、`flow-ship`。
+- 四视图与界面：`arch-business`、`arch-application`、`arch-data`、`arch-technology`、`arch-ui`，以及 `arch-platform`、`arch-deck`。
+- Agent 设计：`agent-eval`、`agent-instructions`、`agent-prompt-design`、`agent-skill-authoring`、`agent-tool-design`。
+- 实现：`build-contract`、`build-edge`、`build-migration`、`build-python-module`、`build-web`。
+- 验证与评审：`qa-acceptance`、`qa-diagnose`、`qa-regression`、`qa-review`、`qa-ux`、`qa-verify`。
 
-已验证：30 项便携测试、17 类记录路径场景的两版脚本对照、Claude/Codex 两端独立导出，以及无登录、断网环境中的 Codex 三步安装、从 rc.4 卸载重装升级、重复目录保护、一个插件技能和三个同源事件钩子的实际发现及卸载；钩子保持未授信。安装后的 `codex plugin list --json` 可核对版本、`installed` 和 `enabled`。
+事件钩子定义在 `hooks.json` 与 `hooks/next_step.py`：标准根注册 `PostToolUse`、`Stop`、`SessionStart`；Claude 与 Codex 原生导出在 `SessionStart` 上另有 `^startup$` 与 `^compact$` 两个 matcher。技能与钩子的实际情况以 `plugin.json`、`hooks.json` 与导出结果为准。
 
-未验证：本轮未调用模型，不能据此认定 AI 实际读取技能、零准备自然语言启动、跨会话完整实施或真实压缩事件送达。阶段推进由 AI 按技能落实，钩子只作提醒。压缩接续依赖原生 `SessionStart` 的 `compact` 事件及已有工作记录，标准根格式不提供压缩提醒；详见[压缩后接续](ai4se-workflow/docs/guide.md#压缩后接续)。其他系统与客户端版本需另行验证。
+## 安装与启用
 
-本版支持沿用项目已有的 `docs/work/<id>/brief.md` 与 `journal.md`，不复制到 `.agents/work`。自动提醒仍需 `.agents/ai4se-workflow.enabled` 标记；无法创建标记或无法唯一定位记录时直接阅读原记录接续，不改权限。提醒脚本已变化，升级后应重新审阅脚本、来源及客户端信任状态，不能沿用旧版本已信任的结论。
+安装、注册、启用与信任的步骤见 [快速开始](ai4se-workflow/README.md#快速开始) 与 [工程指南](ai4se-workflow/docs/guide.md)；Codex 从零安装、停用、卸载与更新见 [工程指南](ai4se-workflow/docs/guide.md#停用卸载与更新)。下面四件事互相独立，需要分别核对：
 
-升级 AI4SE Workflow Plugin 后，如果旧版缓存已清空，或已写入的自检回执尚未被旧版读取，可能对当前变更补提醒一次。按当前变更核对并记录即可。
+| 事实 | 核对方式 |
+| --- | --- |
+| 安装与发现 | 客户端列出本包与目标版本，例如 `codex plugin list --json` 中的 `installed` 与版本 |
+| 启用 | `/plugins` 或客户端插件管理中目标包已启用 |
+| 钩子信任 | 本人在客户端 `/hooks` 审阅来源与命令后决定信任；未信任时钩子不执行 |
+| 模型实际读取正文 | 会话中确实读到 AI 读取 `flow-work-item` 正文与其方法入口，而非只出现技能名 |
+
+安装入口不会替使用者登录，也不授信或改全局配置；只把技能加入会话不会安装钩子。已有旧包或同名项目入口时先停用旧入口，避免双重注册。环境前提是 Linux/WSL 与 Python 3.12+，已有 Git 项目还需 Git。
+
+## 首轮入口
+
+插件已启用且钩子已受信任时，新会话开头由 `SessionStart` 注入一句固定提示：先读取 `flow-work-item` 正文及其方法入口，按其中路由与用户授权推进，用户只要求讨论时不写文件。该提示不读也不写项目文件，出现一次即结束，不依赖项目启用标记。
+
+仅靠 Codex 0.176+ 默认省略技能描述时，语言触发不足以保证 AI 读取方法；可在宿主允许时按 [工程指南](ai4se-workflow/docs/guide.md) 配置，或审阅并信任钩子。未受信任或插件停用时没有该提示，可直接把 `ai4se-workflow/skills/flow-work-item/SKILL.md` 的路径交给 AI。目标项目已有自己的约定时以项目约定为准；空项目直接使用包内通用方法。
+
+## 已验证
+
+- 包内 44 项 unittest 与 90 项关联 pytest 通过；`docs`、`agents`、`messages` 检查与 ruff、mypy 通过。
+- 符合 Agent Plugins 1.1.0 schema；`export.py` 三路导出（claude、codex、codex-source）内容一致且都携带 `LICENSE`。
+- Claude Code 2.1.354 在隔离 HOME 下 `claude plugin validate` 退出 0，列出 28 个技能与 4 条钩子注册；保留 author、icon 与 README 安装提示三条非阻断提示。
+- Codex 0.180.0 在隔离环境完成本地来源注册、插件安装、启停与发现（`installed=true`、`enabled=true`）。
+- 隔离 Codex 0.180.0 + deepseek-flash high 的两份自然语言样本（无 Git 空目录、刚初始化且尚未提交的空仓库各一次；调用方以 `--dangerously-bypass-hook-trust` 一次性绕过，非持久授信）：`SessionStart` 首轮提示送达，模型读取 `flow-work-item` 与方法文档，首轮零写入，授权后按包内结构写设计；未信任钩子与停用插件的对照中没有提示、未读取技能。
+
+## 未验证与限制
+
+- 真实客户端 `/hooks` 审阅后的持久信任流程与 TUI `/compact` 回调未模拟。
+- Claude 侧的自然语言流程未测，只核对了导出、清单与 validate。
+- 自然语言样本每个场景只有一次，且使用非默认模型 deepseek-flash high，不能代表其他模型或统计稳定性。
+- 首轮入口依赖插件已启用且钩子被信任；两者任一不满足都没有提示。
+- 未运行完整 `just ci-changed` 与产品端全量测试。
+- 不宣称已在所有客户端、所有模型上稳定，也不宣称开箱即用。
+
+## 许可
+
+本仓库与插件包采用 MIT 许可证，见根 [LICENSE](LICENSE) 与 [ai4se-workflow/LICENSE](ai4se-workflow/LICENSE)（Copyright (c) 2026 abbish）。
+
+[视觉走查](ai4se-workflow/docs/design/visual-audit.md) 改编自 [unslop](https://github.com/heydamir/unslop)（Damir Sokolovsky），按 CC BY 4.0 授权并保留原署名与适用说明；该文的 CC BY 4.0 许可与插件 MIT 许可分别适用。

@@ -201,8 +201,15 @@ def notice(root: Path, work: Path, *, restored: bool, staged: bool, stopping: bo
     return message
 
 
-def incoming(mode: str) -> tuple[Path, str] | None:
+FIRST_TURN_PROMPT = (
+    "涉及设计、实现、验证、接续或改进项目时，先读取 flow-work-item 技能正文及其方法入口，"
+    "按其中路由与用户授权推进；用户只要求讨论时不写文件。"
+)
+
+
+def incoming(mode: str) -> tuple[Path, str, str | None] | None:
     event = ""
+    source: str | None = None
     cwd = Path.cwd()
     if mode in {"native", "standard"}:
         payload = json.load(sys.stdin)
@@ -214,7 +221,10 @@ def incoming(mode: str) -> tuple[Path, str] | None:
         event = event_name
         active = "continuation_active" if mode == "standard" else "stop_hook_active"
         if event == "SessionStart":
-            if mode != "native" or payload.get("source") != "compact":
+            raw_source = payload.get("source")
+            source = raw_source if isinstance(raw_source, str) else None
+            # 标准根没有 source：只作为首轮入口；原生只接受 startup 与 compact。
+            if mode == "native" and source not in {"startup", "compact"}:
                 return None
         elif event not in {"PostToolUse", "Stop"} or payload.get(active) is True:
             return None
@@ -222,7 +232,7 @@ def incoming(mode: str) -> tuple[Path, str] | None:
         if not isinstance(target, str) or not Path(target).is_absolute():
             raise ValueError("hook cwd must be an absolute project path")
         cwd = Path(target)
-    return cwd, event
+    return cwd, event, source
 
 
 def main() -> None:
@@ -230,7 +240,11 @@ def main() -> None:
     request = incoming(mode)
     if request is None:
         return
-    cwd, event = request
+    cwd, event, source = request
+    if event == "SessionStart" and source != "compact":
+        # 新会话首轮入口：固定短句，不读项目内容、不要求启用标记、不写文件。
+        emit(FIRST_TURN_PROMPT, mode, event)
+        return
     root = project_root(cwd)
     if root is None:
         return

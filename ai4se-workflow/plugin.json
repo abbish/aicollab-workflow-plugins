@@ -1,7 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "ai4se-workflow",
-  "version": "0.3.0-rc.5",
-  "description": "工作项接续、业务规则自检与压缩后恢复。",
-  "displayName": "AI4SE Workflow Plugin"
+  "version": "0.4.0-rc.2",
+  "description": "从业务建模到四视图设计、实施验证与工作接续的方法和轻量提醒。",
+  "displayName": "AI4SE Workflow Plugin",
+  "license": "MIT"
 }

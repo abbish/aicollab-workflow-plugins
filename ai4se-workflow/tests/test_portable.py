@@ -11,6 +11,10 @@ import unittest
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1]
+FIRST_TURN_PROMPT = (
+    "涉及设计、实现、验证、接续或改进项目时，先读取 flow-work-item 技能正文及其方法入口，"
+    "按其中路由与用户授权推进；用户只要求讨论时不写文件。"
+)
 
 
 class PortableTest(unittest.TestCase):
@@ -65,6 +69,32 @@ class PortableTest(unittest.TestCase):
         before = list(self.root.rglob("*"))
         self.assertEqual(self.hook(), "")
         self.assertEqual(self.hook("SessionStart", source="compact"), "")
+        self.assertEqual(list(self.root.rglob("*")), before)
+
+    def test_startup_first_turn_entry_is_fixed_without_project_files(self) -> None:
+        before = list(self.root.rglob("*"))
+
+        output = json.loads(self.hook("SessionStart", source="startup"))
+
+        self.assertEqual(
+            output["hookSpecificOutput"],
+            {"hookEventName": "SessionStart", "additionalContext": FIRST_TURN_PROMPT},
+        )
+        self.assertEqual(list(self.root.rglob("*")), before)
+
+    def test_standard_session_start_returns_first_turn_prompt_without_writes(self) -> None:
+        before = list(self.root.rglob("*"))
+        result = subprocess.run(
+            [sys.executable, str(PACKAGE / "hooks/next_step.py"), "standard"],
+            input=json.dumps(
+                {"hook_event_name": "SessionStart", "cwd": str(self.root), "session_id": "test"}
+            ),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+
+        self.assertEqual(json.loads(result.stdout), {"additional_context": FIRST_TURN_PROMPT})
         self.assertEqual(list(self.root.rglob("*")), before)
 
     def test_docs_work_receives_reminder_and_compact_in_the_same_record(self) -> None:
@@ -388,7 +418,7 @@ class PortableTest(unittest.TestCase):
 
     def test_other_session_start_sources_are_silent(self) -> None:
         work = self.enable()
-        for source in ["startup", "resume", "clear", "fork", None]:
+        for source in ["resume", "clear", "fork", None]:
             with self.subTest(source=source):
                 self.assertEqual(self.hook("SessionStart", source=source), "")
         self.assertFalse((work / "scratch").exists())
@@ -418,28 +448,33 @@ class PortableTest(unittest.TestCase):
                     )
                 self.assertFalse((destination / "hooks.json").exists())
                 self.assertTrue((destination / "docs/guide.md").is_file())
-                event = config["hooks"]["SessionStart"][0]
-                self.assertEqual(event["matcher"], "^compact$")
-                result = subprocess.run(
-                    ["bash", "-c", event["hooks"][0]["command"]],
-                    env={
-                        **os.environ,
-                        "PLUGIN_ROOT": str(destination),
-                        "CLAUDE_PLUGIN_ROOT": str(destination),
-                    },
-                    input=json.dumps(
-                        {
-                            "hook_event_name": "SessionStart",
-                            "source": "compact",
-                            "cwd": str(self.root),
-                            "session_id": "test",
-                        }
-                    ),
-                    text=True,
-                    check=True,
-                    capture_output=True,
-                )
-                self.assertIn("压缩后接续", result.stdout)
+                groups = {group["matcher"]: group for group in config["hooks"]["SessionStart"]}
+                self.assertEqual(set(groups), {"^startup$", "^compact$"})
+                env = {
+                    **os.environ,
+                    "PLUGIN_ROOT": str(destination),
+                    "CLAUDE_PLUGIN_ROOT": str(destination),
+                }
+                for matcher, session_source, expected in (
+                    ("^startup$", "startup", FIRST_TURN_PROMPT),
+                    ("^compact$", "compact", "压缩后接续"),
+                ):
+                    result = subprocess.run(
+                        ["bash", "-c", groups[matcher]["hooks"][0]["command"]],
+                        env=env,
+                        input=json.dumps(
+                            {
+                                "hook_event_name": "SessionStart",
+                                "source": session_source,
+                                "cwd": str(self.root),
+                                "session_id": "test",
+                            }
+                        ),
+                        text=True,
+                        check=True,
+                        capture_output=True,
+                    )
+                    self.assertIn(expected, result.stdout)
                 self.assertFalse((self.root / ".claude").exists())
                 self.assertFalse((self.root / ".codex").exists())
 
@@ -462,8 +497,12 @@ class PortableTest(unittest.TestCase):
         manifest = json.loads((package / ".codex-plugin/plugin.json").read_text())
         events = json.loads((package / manifest["hooks"]).read_text())["hooks"]
         self.assertEqual(set(events), {"PostToolUse", "Stop", "SessionStart"})
-        self.assertTrue(all(len(groups) == 1 for groups in events.values()))
+        self.assertEqual(len(events["SessionStart"]), 2)
+        self.assertEqual(len(events["PostToolUse"]), 1)
+        self.assertEqual(len(events["Stop"]), 1)
         self.assertEqual(manifest["skills"], "./skills/")
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertEqual((package / "LICENSE").read_bytes(), (PACKAGE / "LICENSE").read_bytes())
         self.assertEqual(
             (package / "hooks/next_step.py").read_bytes(),
             (PACKAGE / "hooks/next_step.py").read_bytes(),
