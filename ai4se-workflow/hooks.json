@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "command": "python3",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/next_step.py",
+          "standard"
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "command": "python3",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/next_step.py",
+          "standard"
+        ]
+      }
+    ]
+  }
+}
