@@ -40,8 +40,8 @@
 
 ## 已验证
 
-- 包内 44 项 unittest 与 90 项关联 pytest 通过；`docs`、`agents`、`messages` 检查与 ruff、mypy 通过。
-- 符合 Agent Plugins 1.1.0 schema；`export.py` 三路导出（claude、codex、codex-source）内容一致且都携带 `LICENSE`。
+- 包内 44 项 unittest 通过（公开仓库内可直接复现）；候选源仓库上的 90 项关联 pytest、`docs`、`agents`、`messages` 检查与 ruff、mypy 通过。
+- 符合 Agent Plugins 1.1.0 schema；`export.py` 的 claude、codex、codex-source 三路导出成功，资源文件一致（`hooks/hooks.json` 仅客户端插件根变量不同），且都携带 `LICENSE`。
 - Claude Code 2.1.354 在隔离 HOME 下 `claude plugin validate` 退出 0，列出 28 个技能与 4 条钩子注册；保留 author、icon 与 README 安装提示三条非阻断提示。
 - Codex 0.180.0 在隔离环境完成本地来源注册、插件安装、启停与发现（`installed=true`、`enabled=true`）。
 - 隔离 Codex 0.180.0 + deepseek-flash high 的两份自然语言样本（无 Git 空目录、刚初始化且尚未提交的空仓库各一次；调用方以 `--dangerously-bypass-hook-trust` 一次性绕过，非持久授信）：`SessionStart` 首轮提示送达，模型读取 `flow-work-item` 与方法文档，首轮零写入，授权后按包内结构写设计；未信任钩子与停用插件的对照中没有提示、未读取技能。
