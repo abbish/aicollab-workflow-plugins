@@ -20,11 +20,11 @@ class PortableTest(unittest.TestCase):
         self.root = Path(self.temporary.name) / "different-project"
         self.root.mkdir()
 
-    def enable(self, name: str = "first") -> Path:
+    def enable(self, name: str = "first", directory: str = ".agents/work") -> Path:
         agents = self.root / ".agents"
         agents.mkdir(exist_ok=True)
         (agents / "ai4se-workflow.enabled").touch()
-        work = agents / "work" / name
+        work = self.root / directory / name
         work.mkdir(parents=True)
         (work / "brief.md").write_text(
             f"---\nid: {name}\ntitle: Test\ntier: change\nstatus: active\n---\n"
@@ -36,7 +36,7 @@ class PortableTest(unittest.TestCase):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "orders.md").write_text(f"| R1 | {text} |\n")
 
-    def hook(self, event: str = "PostToolUse", **extra: object) -> str:
+    def hook(self, event: str = "PostToolUse", diagnostic: str = "", **extra: object) -> str:
         payload = {"hook_event_name": event, "cwd": str(self.root), "session_id": "test"}
         payload.update(extra)
         result = subprocess.run(
@@ -46,7 +46,10 @@ class PortableTest(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertEqual(result.stderr, "")
+        if diagnostic:
+            self.assertIn(diagnostic, result.stderr)
+        else:
+            self.assertEqual(result.stderr, "")
         return result.stdout
 
     def git(self, *args: str) -> str:
@@ -63,6 +66,118 @@ class PortableTest(unittest.TestCase):
         self.assertEqual(self.hook(), "")
         self.assertEqual(self.hook("SessionStart", source="compact"), "")
         self.assertEqual(list(self.root.rglob("*")), before)
+
+    def test_docs_work_receives_reminder_and_compact_in_the_same_record(self) -> None:
+        work = self.enable(directory="docs/work")
+        self.rule()
+
+        for event, extra in (("PostToolUse", {}), ("SessionStart", {"source": "compact"})):
+            with self.subTest(event=event):
+                output = self.hook(event, **extra)
+                self.assertIn("docs/work/first", output)
+        self.assertFalse((self.root / ".agents/work").exists())
+        state = json.loads((work / "scratch/rule-next-step.json").read_text())
+        (work / "journal.md").write_text(f"<!-- rule-self-check: {state['notified']} -->")
+        self.assertEqual(self.hook(), "")
+        self.assertEqual(self.hook("Stop"), "")
+
+    def test_docs_work_with_readonly_agents_directory_needs_no_permission_change(self) -> None:
+        work = self.enable(directory="docs/work")
+        self.rule()
+        agents = self.root / ".agents"
+        agents.chmod(0o555)
+        self.addCleanup(agents.chmod, 0o755)
+
+        output = self.hook()
+
+        self.assertIn("docs/work/first/journal.md", output)
+        self.assertTrue((work / "scratch/rule-next-step.json").is_file())
+        self.assertEqual(agents.stat().st_mode & 0o777, 0o555)
+        self.assertEqual([p.name for p in agents.iterdir()], ["ai4se-workflow.enabled"])
+
+    def test_unborn_default_branch_finds_docs_work_from_a_subdirectory(self) -> None:
+        self.git("init", "-q", "-b", "main")
+        self.enable(directory="docs/work")
+        self.rule()
+        child = self.root / "source"
+        child.mkdir()
+
+        output = self.hook(cwd=str(child))
+
+        self.assertIn("docs/work/first/journal.md", output)
+        self.assertFalse((self.root / ".agents/work").exists())
+
+    def test_explicit_docs_branch_selects_only_its_record(self) -> None:
+        self.git("init", "-q", "-b", "work/first")
+        visible = self.enable(directory="docs/work")
+        hidden = self.enable("second")
+        self.rule()
+
+        output = self.hook()
+
+        self.assertIn("docs/work/first/journal.md", output)
+        self.assertTrue((visible / "scratch/rule-next-step.json").exists())
+        self.assertFalse((hidden / "scratch").exists())
+
+    def test_docs_work_without_enable_marker_is_untouched(self) -> None:
+        self.enable(directory="docs/work")
+        (self.root / ".agents/ai4se-workflow.enabled").unlink()
+        self.rule()
+        before = sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*"))
+
+        self.assertEqual(self.hook(), "")
+        self.assertEqual(self.hook("SessionStart", source="compact"), "")
+
+        self.assertEqual(
+            sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*")), before
+        )
+
+    def test_duplicate_branch_records_are_not_chosen_or_copied(self) -> None:
+        self.git("init", "-q", "-b", "work/first")
+        hidden = self.enable()
+        visible = self.enable(directory="docs/work")
+        self.rule()
+
+        output = self.hook(diagnostic="未能唯一定位当前工作记录")
+
+        self.assertEqual(output, "")
+        self.assertFalse((hidden / "scratch").exists())
+        self.assertFalse((visible / "scratch").exists())
+
+    def test_active_items_across_both_record_locations_are_not_guessed(self) -> None:
+        hidden = self.enable()
+        visible = self.enable("second", directory="docs/work")
+        self.rule()
+
+        output = self.hook("SessionStart", diagnostic="未能唯一定位当前工作记录", source="compact")
+
+        self.assertEqual(output, "")
+        self.assertFalse((hidden / "scratch").exists())
+        self.assertFalse((visible / "scratch").exists())
+
+    def test_docs_work_without_frontmatter_explains_the_fallback_without_writing(self) -> None:
+        work = self.enable(directory="docs/work")
+        (work / "brief.md").write_text("# A free-form work note\n")
+        self.rule()
+
+        output = self.hook(diagnostic="先直接阅读同一 brief/journal 自检")
+
+        self.assertEqual(output, "")
+        self.assertFalse((work / "scratch").exists())
+
+    def test_unwritable_record_reports_manual_continuation_without_changing_permissions(
+        self,
+    ) -> None:
+        work = self.enable(directory="docs/work")
+        self.rule()
+        work.chmod(0o555)
+        self.addCleanup(work.chmod, 0o755)
+
+        output = self.hook(diagnostic="自动提醒未完成")
+
+        self.assertEqual(output, "")
+        self.assertFalse((work / "scratch").exists())
+        self.assertEqual(work.stat().st_mode & 0o777, 0o555)
 
     def test_no_git_single_active_item_can_receive_and_complete_self_check(self) -> None:
         work = self.enable()
@@ -226,8 +341,10 @@ class PortableTest(unittest.TestCase):
     def test_multiple_active_items_are_not_guessed_or_written(self) -> None:
         first, second = self.enable(), self.enable("second")
         self.rule()
-        self.assertEqual(self.hook(), "")
-        self.assertEqual(self.hook("SessionStart", source="compact"), "")
+        self.assertEqual(self.hook(diagnostic="未能唯一定位当前工作记录"), "")
+        self.assertEqual(
+            self.hook("SessionStart", diagnostic="未能唯一定位当前工作记录", source="compact"), ""
+        )
         self.assertFalse((first / "scratch").exists())
         self.assertFalse((second / "scratch").exists())
 
@@ -243,7 +360,7 @@ class PortableTest(unittest.TestCase):
         work = self.enable()
         (work / "brief.md").write_text("---\nstatus: paused\n---\n")
         self.rule()
-        self.assertEqual(self.hook(), "")
+        self.assertEqual(self.hook(diagnostic="未能唯一定位当前工作记录"), "")
         self.assertFalse((work / "scratch").exists())
 
     def test_unenabled_nested_git_does_not_inherit_parent_marker(self) -> None:

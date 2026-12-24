@@ -33,16 +33,18 @@ def project_root(cwd: Path) -> Path | None:
 
 
 def current_work(root: Path) -> Path | None:
+    locations = (root / ".agents/work", root / "docs/work")
     try:
         branch = git(root, "branch", "--show-current") if (root / ".git").exists() else ""
     except subprocess.CalledProcessError:
         branch = ""
     if branch:
-        work = root / ".agents/work" / branch.rsplit("/", 1)[-1]
-        if (work / "brief.md").is_file():
-            return work
+        matches = [base / branch.rsplit("/", 1)[-1] for base in locations]
+        matches = [work for work in matches if (work / "brief.md").is_file()]
+        if matches:
+            return matches[0] if len(matches) == 1 else None
     active = []
-    for brief in (root / ".agents/work").glob("*/brief.md"):
+    for brief in (brief for base in locations for brief in base.glob("*/brief.md")):
         header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", brief.read_text(), re.S)
         if header and re.search(r"^status:[ \t]*active[ \t]*$", header.group(1), re.M):
             active.append(brief.parent)
@@ -234,6 +236,11 @@ def main() -> None:
         return
     work = current_work(root)
     if work is None:
+        logging.warning(
+            "ai4se-workflow: 未能唯一定位当前工作记录；保留 .agents/work 或 docs/work 中的原记录，"
+            "明确对应的 brief.md（分支对应项或唯一 status: active 项）后接续。"
+            "当前未写入待办；先直接阅读同一 brief/journal 自检，不复制另一套记录。"
+        )
         return
     if not work.resolve().is_relative_to(root):
         raise ValueError("work item must remain in the target project")
@@ -288,4 +295,7 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, subprocess.CalledProcessError):
-        logging.exception("rule-next-step: 无法读取自检待办，请查看当前工作项；未阻断操作")
+        logging.exception(
+            "rule-next-step: 无法读取自检待办；自动提醒未完成，未阻断操作。"
+            "请按已有 brief/journal 直接自检和接续，记录实际错误；不放宽权限、不复制另一套记录。"
+        )
