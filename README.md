@@ -56,9 +56,9 @@ codex plugin add ai4se-workflow@aicollab
 
 在项目目录或空目录中，直接描述你要解决的问题：
 
-> 我想做一个几个人共用的会议室预约，现在总撞时间。先讨论清楚再动手。
+> 我想做一个几个人共用的会议室预约，现在总撞时间
 
-AI 会先分析问题、给出建议，再询问最影响方案的几件事。确认方向后告诉它开始实施，它会继续完成设计、开发与验证。
+AI 会一次谈一处：给出建议，问一个问题，等你回答后再谈下一处。谈定后告诉它做出来，它会继续完成设计、开发与验证。
 
 AI 没有自动使用工作流时，可以点名入口技能 `discuss-design-or-build-software-features-and-systems`：Claude Code 输入 `/`，Codex CLI 输入 `$` 或运行 `/skills`，ChatGPT 桌面应用输入 `@`。
 

@@ -2,6 +2,14 @@
 
 本文件记录使用者能看到的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0-rc.18] - 2026-12-25
+
+### 变更
+
+- **说想法时先一起设计**：入口技能改为引导 AI 在用户说「我想做一个…」「帮我设计…」时每轮只谈一处，先谈现在怎么做、哪里最麻烦，问一个问题后停下等回答，谈定后再写文档和代码。
+- 要求已经具体，或说「你定就行」「直接做」时，仍由 AI 自己推进。
+- 目前只在 Codex CLI 中用少量对话试过；讨论复杂系统时，后面几轮的回复仍可能偏长或列出功能表。
+
 ## [0.4.0-rc.17] - 2026-12-25
 
 ### 新增
@@ -48,6 +56,7 @@
 
 0.4.0-rc.14 之前的版本仅用于小范围试用，不再单独列出。
 
+[0.4.0-rc.18]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.17...v0.4.0-rc.18
 [0.4.0-rc.17]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.16...v0.4.0-rc.17
 [0.4.0-rc.16]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.15...v0.4.0-rc.16
 [0.4.0-rc.15]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.14...v0.4.0-rc.15
