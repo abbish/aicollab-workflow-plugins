@@ -1,0 +1,6 @@
+interface:
+  display_name: "业务域与依赖"
+  short_description: "划分业务域，分析功能之间的依赖与交付顺序"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

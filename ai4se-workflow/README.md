@@ -46,7 +46,7 @@ AI 会先分析问题并给出建议，再请你确认关键信息。以下节�
 按照工作流，讨论阶段不在项目中创建文件。你确认要做之后，AI 才会建立工作记录并开始推进；小改动和缺陷修复不需要工作记录。
 
 > [!NOTE]
-> Codex 首次启动时会请你审阅插件的三个钩子（`SessionStart`、`PostToolUse`、`Stop`）。不信任钩子时技能仍然可用，但没有会话引导和自动提醒。
+> 在 Codex 中，插件的三个钩子（`SessionStart`、`PostToolUse`、`Stop`）需要你审阅并信任后才会运行。Codex CLI 首次启动时会提示审阅；ChatGPT 桌面应用不会弹出提示，请点击输入框处的「Review hooks」，或打开 Settings > Hooks。不信任钩子时技能仍然可用，但没有会话引导、压缩后的进度恢复和自动提醒。
 
 ## 工作方式
 
@@ -84,17 +84,25 @@ docs/
 
 ## 技能
 
-插件包含 28 个技能，AI 会根据当前任务自动选用，你不需要记住它们的名称。
+插件包含 28 个技能。直接描述需求即可，AI 通常会先使用入口技能 `discuss-design-or-build-software-features-and-systems`，再由它按需要转到其他技能，你不需要记住它们的名称。
 
 | 类别 | 技能 | 用途 |
 | ---- | ---- | ---- |
-| 工作流 | `flow-work-item` `flow-research` `flow-plan` `flow-implement` `flow-ship` | 启动与接续工作、调研选型、制定计划、实施、交付 |
+| 工作流 | `discuss-design-or-build-software-features-and-systems` `flow-research` `flow-plan` `flow-implement` `flow-ship` | 启动与接续工作、调研选型、制定计划、实施、交付 |
 | 架构设计 | `arch-business` `arch-platform` `arch-application` `arch-data` `arch-technology` `arch-ui` `arch-deck` | 业务建模、业务域划分，以及应用、数据、技术、界面设计与方案演示 |
 | 开发 | `build-python-module` `build-web` `build-contract` `build-migration` `build-edge` | Python 后端模块、前端、接口契约、数据库迁移、本地与边缘程序 |
 | 质量 | `qa-verify` `qa-review` `qa-acceptance` `qa-diagnose` `qa-regression` `qa-ux` | 自测、独立评审、验收、问题诊断、回归保护、体验走查 |
 | Agent 设计 | `agent-prompt-design` `agent-tool-design` `agent-instructions` `agent-skill-authoring` `agent-eval` | 提示词、工具、项目指令、技能的编写与评估 |
 
-需要手动指定时，在 Claude Code 中使用 `/ai4se-workflow:flow-work-item`；在 Codex 中从技能列表选择 `flow-work-item`。
+AI 没有自动使用工作流时，可以手动点名：
+
+| 客户端 | 点名方式 |
+| ------ | -------- |
+| Claude Code | 输入 `/`，选择 `ai4se-workflow:discuss-design-or-build-software-features-and-systems` |
+| Codex CLI | 输入 `$` 或运行 `/skills`，选择 `ai4se-workflow:discuss-design-or-build-software-features-and-systems` |
+| ChatGPT 桌面应用中的 Codex | 输入 `@`，选择「讨论、设计与开发软件」或本插件。输入 `/` 时不显示技能 |
+
+在 Codex 中，设计、开发等 17 个由入口转到的技能不参与自动选择，仍可以点名使用。
 
 ## 自动提醒
 
@@ -147,6 +155,7 @@ python3 <安装目录>/hooks/work.py <命令>
 | Windows（原生） | 尚未验证 |
 
 - 插件提供方法和提醒，最终效果取决于所用模型。重要的设计和代码仍应由人评审。
+- Codex 默认只向模型提供技能名称，是否自动使用工作流由模型判断，不保证每次都会选中。
 - 自动提醒只检查工作记录的状态，不评价设计或代码的质量。
 - 技能与文档目前仅提供中文版本。
 

@@ -37,7 +37,7 @@ skill 是一份可以被不同角色复用的方法：遇到某类问题时怎�
 - 写：先一句做什么，再写何时用（用户会怎么说、对象是什么）。用第三人称；最常见的用途放在最前，描述被截断时丢的是后面。
 - 触发条件只写在 `description`：正文在 skill 选中之后才读到，再列一遍「何时用」帮不上选择。
 - 与兄弟 skill 的分界写在正文里，只写一次。`description` 里只留整组评测证明会混淆的那一处，写成「某某用 X」。
-- 不写：工作流的位置（从哪个阶段来、下一步用什么，由 [flow-work-item](../flow-work-item/SKILL.md)「选下一步」负责）、规则（属于 `docs/`）、内部步骤、英文关键词清单。
+- 不写：工作流的位置（从哪个阶段来、下一步用什么，由 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md)「选下一步」负责）、规则（属于 `docs/`）、内部步骤、英文关键词清单。
 
 Agent Skills 格式要求 `description` 不超过 1,024 个字符。不按单个 skill 删减字数：一个描述的写法要在全部 skill 的描述里看；改了它管的对象或与兄弟的分界，按「验证」核对。
 

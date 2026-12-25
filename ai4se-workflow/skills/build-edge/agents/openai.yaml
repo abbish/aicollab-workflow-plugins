@@ -1,0 +1,6 @@
+interface:
+  display_name: "本地与边缘程序"
+  short_description: "实现命令行、执行进程、代理与网关"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "模块验收"
+  short_description: "按业务规则独立验收一个模块"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

@@ -18,15 +18,32 @@
 | -------- | ----------- | ----- |
 | 版本与启用状态 | `claude plugin list` | `codex plugin list --marketplace aicollab` |
 | 三个钩子 | 会话中的 `/hooks` | 会话中的 `/hooks`，并确认已信任 |
-| 技能 | 输入 `/ai4se-workflow:` 查看 | 在技能列表中查看 |
+| 技能 | 输入 `/ai4se-workflow:` 查看 | CLI 输入 `$` 或运行 `/skills`；ChatGPT 桌面应用输入 `@` |
 
-看到技能只说明插件已安装。要确认 AI 真正使用了工作流，可以看它是否读取了 `flow-work-item` 的正文，以及建议是否针对你的问题。
+看到技能只说明插件已安装。要确认 AI 真正使用了工作流，可以看它是否读取了 `discuss-design-or-build-software-features-and-systems` 的正文，以及建议是否针对你的问题。
 
 ### 审阅与信任钩子
 
-Codex 首次启动时先询问是否信任当前目录，再提示「Hooks need review」。选择「Review hooks」可以逐项查看来源与命令，确认来自本插件后按 `t` 信任；选择「Continue without trusting」时，三个钩子都不运行。更新插件后需要重新审阅，在此之前钩子不运行。
+Codex CLI 首次启动时先询问是否信任当前目录，再提示「Hooks need review」。选择「Review hooks」可以逐项查看来源与命令，确认来自本插件后按 `t` 信任；选择「Continue without trusting」时，三个钩子都不运行。更新插件后需要重新审阅，在此之前钩子不运行。
+
+ChatGPT 桌面应用中的 Codex 不会弹出审阅提示。请点击输入框处的「Review hooks」，或打开 Settings > Hooks，查看来自本插件的三个钩子并决定是否信任。
+
+不信任钩子时：
+
+- 技能仍然可用，AI 仍可能根据技能名称自动使用工作流，也可以[手动点名](#点名使用技能)；
+- 没有会话开始时的引导，上下文压缩后不会自动恢复目标与进度，也没有遗漏提醒。
 
 Claude Code 安装后钩子直接生效，可以用 `/hooks` 查看。
+
+### 点名使用技能
+
+| 客户端 | 方式 |
+| ------ | ---- |
+| Claude Code | 输入 `/`，选择 `ai4se-workflow:discuss-design-or-build-software-features-and-systems` |
+| Codex CLI | 输入 `$` 或运行 `/skills`，选择 `ai4se-workflow:discuss-design-or-build-software-features-and-systems` |
+| ChatGPT 桌面应用中的 Codex | 输入 `@`，选择「讨论、设计与开发软件」或本插件；输入 `/` 时不显示技能 |
+
+从 0.176 起，Codex 默认只向模型提供技能的名称与路径，由模型按名称选择。为了让业务需求先进入入口技能，17 个由入口转到的技能（`agents/openai.yaml` 中的 `allow_implicit_invocation` 为 `false`）不参与自动选择，但可以点名使用，入口也会按需读取它们。
 
 ### 安装范围
 
@@ -193,6 +210,7 @@ codex plugin marketplace remove ai4se
 只添加过插件集、没有安装插件时，跳过每组的第一条命令。然后按 [README](../README.md#快速开始) 重新安装，并新建会话。
 
 - 更早从本地目录安装的版本，插件集名称可能是 `ai4se-workflow-local`，请在上述命令中替换 `ai4se`。
+- 从 0.4.0-rc.17 起，入口技能 `flow-work-item` 改名为 `discuss-design-or-build-software-features-and-systems`。在自己的文档、提示词或脚本中引用过旧名称的，请一并修改。
 - 项目中已有的文档不受影响。旧的 `brief.md` 工作记录仍可阅读，但不触发提醒；新的工作使用 `work.json`。
 
 ## 故障排查
@@ -215,7 +233,7 @@ echo '{"hook_event_name":"Stop","cwd":"'"$PWD"'","session_id":"manual"}' | pytho
 
 **AI 没有按工作流进行**
 
-让 AI 先读取 `flow-work-item` 技能，或把 `<安装目录>/skills/flow-work-item/SKILL.md` 的路径告诉它。
+按[点名使用技能](#点名使用技能)选择 `discuss-design-or-build-software-features-and-systems`，或把 `<安装目录>/skills/discuss-design-or-build-software-features-and-systems/SKILL.md` 的路径告诉它。
 
 **`codex plugin list` 长时间没有返回**
 

@@ -1,6 +1,6 @@
 {
   "name": "ai4se-workflow",
-  "version": "0.4.0-rc.16",
+  "version": "0.4.0-rc.17",
   "description": "面向 AI 编程助手的软件工程工作流：从业务需求出发，引导 AI 完成业务建模、架构设计、实现、验证与交付。",
   "author": {
     "name": "AI Collab"
@@ -17,7 +17,16 @@
     "testing"
   ],
   "interface": {
-    "displayName": "AI4SE Workflow Plugin"
+    "displayName": "AI4SE Workflow Plugin",
+    "shortDescription": "从业务需求到设计、开发与交付的软件工程工作流",
+    "longDescription": "描述你要解决的业务问题，AI 会先与你讨论，完成业务建模与应用、数据、技术、界面设计，再推进开发、验证与交付。目标、决定和验收结果保存在项目中，更换会话后可以继续。",
+    "developerName": "AI Collab",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "我想做一个几个人共用的会议室预约，先讨论清楚再动手。",
+      "引导我梳理这个系统的业务设计。",
+      "接着上次的工作继续做。"
+    ]
   },
   "skills": "./skills/",
   "hooks": "./hooks/codex.json"

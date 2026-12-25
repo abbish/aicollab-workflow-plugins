@@ -1,0 +1,6 @@
+interface:
+  display_name: "数据设计"
+  short_description: "确定数据的归属、标识、存储与留存"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

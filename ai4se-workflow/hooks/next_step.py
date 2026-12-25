@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True  # 不往安装目录写缓存：客户端按插�
 import workitem as wi  # noqa: E402
 
 ENTRY = (
-    "涉及设计、实现、验证、接续或改进项目时，先读 flow-work-item 技能正文，按它推进；"
+    f"涉及设计、实现、验证、接续或改进项目时，先读 {wi.ENTRY} 技能正文，按它推进；"
     "新系统或新业务由 arch-business 主导设计。写正式代码之前自问："
     "哪一处要是错了，数据结构或主流程就得重做？每一处都要有依据，"
     "没有的先用真实数据走一遍主场景、做原型或技术验证弄清；这些代码放工作项的 scratch/。"
@@ -66,7 +66,7 @@ def after_code(root: Path, work: wi.Work | None, state: State, code: Path) -> st
             return ""
         return (
             f"{ONCE}已经在写代码（{code}），还没有工作项。\n"
-            "小改、修缺陷的直接继续，不用回应。做新系统或新功能的，先按 flow-work-item 建 "
+            f"小改、修缺陷的直接继续，不用回应。做新系统或新功能的，先按 {wi.ENTRY} 建 "
             "work.json，再由 arch-business 把业务理清；已写的代码留着，按差异调整。"
         )
     key = str(work.file)
@@ -116,7 +116,7 @@ def respond(payload: dict[str, Any], event: str) -> str:
     state = State(f"{payload.get('session_id')}|{root}")
     if event == "SessionStart" and payload.get("source") in {"resume", "fork"}:
         return ""
-    if re.search("ai4se-workflow|flow-work-item", json.dumps(payload.get("tool_input"))):
+    if re.search(f"ai4se-workflow|{wi.ENTRY}", json.dumps(payload.get("tool_input"))):
         state.seen["entry"] = True
     files = wi.changed(root, state.start)
     head = wi.git(root, "rev-parse", "-q", "--verify", "HEAD")

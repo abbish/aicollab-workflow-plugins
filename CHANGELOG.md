@@ -2,6 +2,18 @@
 
 本文件记录使用者能看到的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0-rc.17] - 2026-12-25
+
+### 新增
+
+- 技能在 Codex 的选择列表中显示中文名称与说明，插件信息中增加详细介绍与示例请求。
+- 文档说明如何在 ChatGPT 桌面应用中信任钩子，以及在各客户端中如何点名使用技能。
+
+### 变更
+
+- **入口技能改名**：`flow-work-item` 改为 `discuss-design-or-build-software-features-and-systems`。Codex 默认只向模型提供技能名称，新名称让 AI 在用户只描述业务需求时更容易选中入口。
+- 在 Codex 中，17 个由入口转到的技能不再参与自动选择，仍可以点名使用。Claude Code 不受影响。
+
 ## [0.4.0-rc.16] - 2026-12-25
 
 ### 新增
@@ -36,6 +48,7 @@
 
 0.4.0-rc.14 之前的版本仅用于小范围试用，不再单独列出。
 
+[0.4.0-rc.17]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.16...v0.4.0-rc.17
 [0.4.0-rc.16]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.15...v0.4.0-rc.16
 [0.4.0-rc.15]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.14...v0.4.0-rc.15
 [0.4.0-rc.14]: https://github.com/abbish/aicollab-workflow-plugins/tree/v0.4.0-rc.14

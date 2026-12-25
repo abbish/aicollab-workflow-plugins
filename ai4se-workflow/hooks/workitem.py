@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
-SCHEMA = json.loads((SKILLS / "flow-work-item/references/work.schema.json").read_text())
+ENTRY = "discuss-design-or-build-software-features-and-systems"
+SCHEMA = json.loads((SKILLS / ENTRY / "references/work.schema.json").read_text())
 RECORDS = (".agents/work", "docs/work")
 STEPS = {
     "research": "flow-research",

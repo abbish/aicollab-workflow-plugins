@@ -1,0 +1,6 @@
+interface:
+  display_name: "自测与验证"
+  short_description: "对照目标与验收条件，确认改动确实有效"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

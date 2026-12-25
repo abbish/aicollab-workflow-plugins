@@ -1,0 +1,6 @@
+interface:
+  display_name: "实施一个批次"
+  short_description: "按计划修改代码、配置与文档，并运行检查"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

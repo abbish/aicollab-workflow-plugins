@@ -1,0 +1,3 @@
+interface:
+  display_name: "提示词设计"
+  short_description: "设计或精简产品运行时交给模型的文本"

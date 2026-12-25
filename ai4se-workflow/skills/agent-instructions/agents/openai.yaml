@@ -1,0 +1,3 @@
+interface:
+  display_name: "项目指令维护"
+  short_description: "整理 AGENTS.md 等项目指令文件"

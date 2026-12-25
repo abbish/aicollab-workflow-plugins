@@ -17,7 +17,7 @@ description: "作者一方把改动交付或合入主分支：合入前核对，
 
 - 目标项目约定的改动检查与完成标准在最后一次改动之后通过（按项目 AGENTS.md 或等价说明查命令；没有现成命令时写明实际运行的检查与缺口）。经独立评审的这次是自检，交付说明里写一句结果即可；以合并方在试合并上的那一次为准。
 - 验收已经对照过，新增的判断、降级与接线做过变异检查（[qa-verify](../qa-verify/SKILL.md)）；没达成的写进交付说明的未验证范围与风险，或告诉用户。
-- 有工作项时：`python3 <本包目录>/hooks/work.py check <id>` 没有要处理的；这是最后一次合入时，先用 [flow-work-item](../flow-work-item/SKILL.md) 收尾，让收尾一起合入。
+- 有工作项时：`python3 <本包目录>/hooks/work.py check <id>` 没有要处理的；这是最后一次合入时，先用 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 收尾，让收尾一起合入。
 - 相对合并基线的差异里没有无关的文件、敏感信息和 `scratch/` 的内容。
 - 新增了 ADR 时按目标项目的 ADR 编号规则；没有 ADR 约定时写进决定表并列入代定清单。
 - 改动增删了接口点（路由、事件、平台工具、页面等）且项目有功能地图差异工具时，没有本次留下的未认领接口点、冲突与不再命中的锚点规则；项目静态检查能拦的也一起过。

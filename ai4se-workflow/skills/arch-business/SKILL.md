@@ -100,7 +100,7 @@ description: "业务建模，也是新系统、新功能设计的起点：调研
 ## 回到别处的情形
 
 - 建模中发现这件事其实是另一个业务域的一部分，或应当是独立的业务域：回到 [arch-platform](../arch-platform/SKILL.md)。
-- 目标变了：回到 [flow-work-item](../flow-work-item/SKILL.md) 更新 `work.json`。
+- 目标变了：回到 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 更新 `work.json`。
 
 ## 交给下游
 
@@ -109,7 +109,7 @@ description: "业务建模，也是新系统、新功能设计的起点：调研
 - 角色、对象与关系、状态与转移、规则、场景都有，不只有一张规则表；不需要的一节写明为什么没有。
 - 新业务域的 `design.md` 有「参考对照」；「决定」表里代定的有来源，「推断」带另一种方案。
 - 有页面的每个场景都有「页面路径」。
-- 错了就要重做数据结构或主流程的每一处都有依据（[flow-work-item](../flow-work-item/SKILL.md)「选下一步」）；用户最头疼的事，在对象与规则里找得到。
+- 错了就要重做数据结构或主流程的每一处都有依据（[discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md)「选下一步」）；用户最头疼的事，在对象与规则里找得到。
 - 主场景和一个异常场景带取值走通；写了「不变」的规则用两个以上对象算过。
 
 规则表齐全或用户认可一个方案都不等于模型已能实现。

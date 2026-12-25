@@ -1,0 +1,6 @@
+interface:
+  display_name: "界面与交互设计"
+  short_description: "设计页面内容、布局与操作路径"
+policy:
+  # 由入口转过来：不进 Codex 的自动选择清单，点名仍可用。
+  allow_implicit_invocation: false

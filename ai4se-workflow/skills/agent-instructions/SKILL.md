@@ -30,7 +30,7 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 | 必须强制执行，而且机器能判定 | 检查，准入见 [通用工作流默认](../../docs/design/workflow.md)「检查的准入」（[qa-regression](../qa-regression/SKILL.md)） |
 | 当前工作的计划与状态 | 工作项，不进 `AGENTS.md` |
 | 一个 skill 何时用 | 该 skill 的 `description`；与兄弟 skill 的分界写在它的正文里（[agent-skill-authoring](../agent-skill-authoring/SKILL.md)「frontmatter」） |
-| 阶段之间怎么走：从哪个阶段来、下一步用哪个 skill | [flow-work-item](../flow-work-item/SKILL.md)「选下一步」 |
+| 阶段之间怎么走：从哪个阶段来、下一步用哪个 skill | [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md)「选下一步」 |
 
 一条规则既要提醒又要强制时，先看它是否满足检查的准入，满足就做成检查；已经由检查强制的，`AGENTS.md` 里不再复述。
 
@@ -66,7 +66,7 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 
 加：
 
-- 同一个错误出现第二次时才加。只出现一次的，记在工作项的 `findings` 里（[flow-work-item](../flow-work-item/SKILL.md) 的「收尾」）。
+- 同一个错误出现第二次时才加。只出现一次的，记在工作项的 `findings` 里（[discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 的「收尾」）。
 - 加之前先问它属于上表的哪一行，多数纠正其实应当是检查或文档。
 - 写成「什么情况下，做什么」。写不出触发条件的，是口号。
 - 提交信息写明出错的 agent、模型与工作项，供以后按 [agent-eval](../agent-eval/SKILL.md) 对照删除。

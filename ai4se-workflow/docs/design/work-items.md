@@ -1,6 +1,6 @@
 # 工作记录
 
-目标项目没有自己的工作记录规范时用。工作项是一项工作的过程记录：做了什么、为什么这样做、怎么验证的。每项工作一个目录，由 AI 维护，有版本库时随代码一起提交。流程见 [通用工作流默认](workflow.md)，可以直接抄的最小模板见 [最小工作记录](../../skills/flow-work-item/references/project-start.md)。
+目标项目没有自己的工作记录规范时用。工作项是一项工作的过程记录：做了什么、为什么这样做、怎么验证的。每项工作一个目录，由 AI 维护，有版本库时随代码一起提交。流程见 [通用工作流默认](workflow.md)，可以直接抄的最小模板见 [最小工作记录](../../skills/discuss-design-or-build-software-features-and-systems/references/project-start.md)。
 
 ## 什么时候建
 
@@ -26,7 +26,7 @@ docs/work/<YYYY-MM-DD>-<slug>/   # 项目已经在用 .agents/work/ 时放那里
 - 日期是工作项建立的日期，`slug` 用小写英文短语。没有对应内容的文件不建。
 - 一个项目只用一处。全新的项目放在 docs/work 下，因为 Codex 的默认沙箱不让 shell 命令写 `.agents/`。
 - 业务、应用、数据、技术的设计直接写进架构文档，不在 `design.md` 里另写一份。
-- 可以照着改的最小样例见[建立工作记录](../../skills/flow-work-item/references/project-start.md)，字段的完整定义见 [work.schema.json](../../skills/flow-work-item/references/work.schema.json)。
+- 可以照着改的最小样例见[建立工作记录](../../skills/discuss-design-or-build-software-features-and-systems/references/project-start.md)，字段的完整定义见 [work.schema.json](../../skills/discuss-design-or-build-software-features-and-systems/references/work.schema.json)。
 
 ## work.json
 

@@ -127,4 +127,4 @@ description: "在目标项目的前端与 BFF 实现或修改页面、布局、�
 - 页面上每个对象、状态与操作都能指到业务文档的章节；每块数据来自平台的接口，或是按目标项目约定写的示例数据，缺的接口记在 `gaps` 里。
 - 受影响的状态都有呈现，并且在浏览器里实际看过，或标成 `unverified` 并写明原因。
 - 全部语言的消息目录键一致，页面上没有写死的文字。
-- 功能还没做完的部分在收尾时记进项目功能地图的 `gaps`（项目有该地图时；[flow-work-item](../flow-work-item/SKILL.md)「收尾」）。
+- 功能还没做完的部分在收尾时记进项目功能地图的 `gaps`（项目有该地图时；[discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md)「收尾」）。

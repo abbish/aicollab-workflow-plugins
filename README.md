@@ -50,7 +50,7 @@ codex plugin add ai4se-workflow@aicollab
 
 `aicollab` 是本插件集的名称，只需添加一次，其中的插件分别安装。
 
-安装后请新建会话。Codex 首次启动时会请你审阅插件的三个钩子；信任后，会话引导和遗漏提醒才会生效。
+安装后请新建会话。Codex 需要你审阅并信任插件的三个钩子，会话引导和遗漏提醒才会生效：Codex CLI 首次启动时会提示；ChatGPT 桌面应用请点击输入框处的「Review hooks」，或打开 Settings > Hooks。不信任钩子时，技能仍然可用。
 
 ### 开始使用
 
@@ -59,6 +59,8 @@ codex plugin add ai4se-workflow@aicollab
 > 我想做一个几个人共用的会议室预约，现在总撞时间。先讨论清楚再动手。
 
 AI 会先分析问题、给出建议，再询问最影响方案的几件事。确认方向后告诉它开始实施，它会继续完成设计、开发与验证。
+
+AI 没有自动使用工作流时，可以点名入口技能 `discuss-design-or-build-software-features-and-systems`：Claude Code 输入 `/`，Codex CLI 输入 `$` 或运行 `/skills`，ChatGPT 桌面应用输入 `@`。
 
 完整的使用说明见 [AI4SE Workflow 文档](ai4se-workflow/README.md)。
 

@@ -81,4 +81,4 @@ description: "动手修之前弄清一件事为什么出错：复现，把事实
 
 只有诊断变成了一项研究（多个候选要靠实验比较，结论要被别的工作引用）时才写 `research.md`，写法见 [flow-research](../flow-research/SKILL.md)。
 
-需要修复时，按 [通用工作流默认](../../docs/design/workflow.md)「档位」表 `inquiry` 一行处理：修的是同一个主题，就在本工作项继续，`tier` 按改动的范围提高并补上那个档位的阶段；不同主题用 [flow-work-item](../flow-work-item/SKILL.md) 另建。之后交给 [flow-implement](../flow-implement/SKILL.md)；回归测试放在哪一层用 [qa-regression](../qa-regression/SKILL.md) 决定；修完后由 [qa-verify](../qa-verify/SKILL.md) 用当初的复现办法确认现象消失。
+需要修复时，按 [通用工作流默认](../../docs/design/workflow.md)「档位」表 `inquiry` 一行处理：修的是同一个主题，就在本工作项继续，`tier` 按改动的范围提高并补上那个档位的阶段；不同主题用 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 另建。之后交给 [flow-implement](../flow-implement/SKILL.md)；回归测试放在哪一层用 [qa-regression](../qa-regression/SKILL.md) 决定；修完后由 [qa-verify](../qa-verify/SKILL.md) 用当初的复现办法确认现象消失。

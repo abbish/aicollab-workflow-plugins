@@ -17,7 +17,7 @@ description: "调研、技术选型与技术验证（spike）：在两个以上�
 
 ## 输入
 
-- 工作项的 `work.json`；没有就先用 [flow-work-item](../flow-work-item/SKILL.md)。
+- 工作项的 `work.json`；没有就先用 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md)。
 - 候选涉及语言、框架、中间件或第三方依赖时：目标项目的技术约束、技术选型与部署文档，连同文末的「决定」表（没有时按[架构技术方法](../../docs/design/technology.md) 的硬约束与决定表）。否决过的方案不重提；确有新事实要重提时，按 [通用工作流默认](../../docs/design/workflow.md)「文档与开发同步」的分流处理。
 
 ## 方法
@@ -109,4 +109,4 @@ description: "调研、技术选型与技术验证（spike）：在两个以上�
 | `## 建议` | 当前建议与理由；不能证明什么；何时重新评估 |
 | `## 下一步` | 交给哪个 skill |
 
-结论定下后先用 [flow-work-item](../flow-work-item/SKILL.md) 提高档位，再由 [arch-technology](../arch-technology/SKILL.md) 把选型写进技术架构文档与决定表，落选的候选就是「不选的方案」；之后用 [flow-plan](../flow-plan/SKILL.md)。结论不落到改动时用 [flow-work-item](../flow-work-item/SKILL.md) 收尾，记录经 [flow-ship](../flow-ship/SKILL.md) 合入。
+结论定下后先用 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 提高档位，再由 [arch-technology](../arch-technology/SKILL.md) 把选型写进技术架构文档与决定表，落选的候选就是「不选的方案」；之后用 [flow-plan](../flow-plan/SKILL.md)。结论不落到改动时用 [discuss-design-or-build-software-features-and-systems](../discuss-design-or-build-software-features-and-systems/SKILL.md) 收尾，记录经 [flow-ship](../flow-ship/SKILL.md) 合入。

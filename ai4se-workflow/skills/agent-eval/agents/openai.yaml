@@ -1,0 +1,3 @@
+interface:
+  display_name: "Agent 效果评估"
+  short_description: "验证提示词、工具或技能的改动是否有效"
