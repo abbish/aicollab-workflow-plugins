@@ -82,13 +82,13 @@ docs/
 
 ## 技能
 
-插件包含 28 个技能。直接描述需求即可，AI 通常会先使用入口技能 `discuss-design-or-build-software-features-and-systems`，再由它按需要转到其他技能，你不需要记住它们的名称。
+插件包含 27 个技能。直接描述需求即可，AI 通常会先使用入口技能 `discuss-design-or-build-software-features-and-systems`，再由它按需要转到其他技能，你不需要记住它们的名称。
 
 | 类别 | 技能 | 用途 |
 | ---- | ---- | ---- |
 | 工作流 | `discuss-design-or-build-software-features-and-systems` `flow-research` `flow-plan` `flow-implement` `flow-ship` | 启动与接续工作、调研选型、制定计划、实施、交付 |
-| 架构设计 | `arch-business` `arch-platform` `arch-application` `arch-data` `arch-technology` `arch-ui` `arch-deck` | 业务建模、业务域划分，以及应用、数据、技术、界面设计与方案演示 |
-| 开发 | `build-python-module` `build-web` `build-contract` `build-migration` `build-edge` | Python 后端模块、前端、接口契约、数据库迁移、本地与边缘程序 |
+| 架构设计 | `arch-business` `arch-platform` `arch-application` `arch-data` `arch-technology` `arch-ui` | 业务建模、业务域划分，以及应用、数据、技术与界面设计 |
+| 开发 | `build-backend-module` `build-web` `build-contract` `build-migration` `build-edge` | 后端模块、前端、接口契约、数据库迁移、在用户机器或不受信环境里运行的程序 |
 | 质量 | `qa-verify` `qa-review` `qa-acceptance` `qa-diagnose` `qa-regression` `qa-ux` | 自测、独立评审、验收、问题诊断、回归保护、体验走查 |
 | Agent 设计 | `agent-prompt-design` `agent-tool-design` `agent-instructions` `agent-skill-authoring` `agent-eval` | 提示词、工具、项目指令、技能的编写与评估 |
 

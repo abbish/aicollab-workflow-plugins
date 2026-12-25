@@ -2,6 +2,18 @@
 
 本文件记录使用者能看到的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0-rc.20] - 2026-12-25
+
+### 变更
+
+- **重写各专项技能与主要的方法文档**：专项技能围绕四件事展开：要达成什么、用哪种成熟的专业方法思考、能力强的模型在这里仍容易犯的错、交付什么。方法直接点名并说明何时用，例如领域驱动设计、C4、质量属性场景、扩展与收缩迁移、等价类与边界值、Nielsen 可用性原则、WCAG。去掉了只适用于个别项目的约定、过程说明与决定记录，篇幅明显缩短。
+- `build-python-module` 改名为 `build-backend-module`，不再限定 Python。
+- `build-edge` 改为面向所有在用户机器或不受信环境里运行的程序，重点是最小权限与信任边界。
+
+### 移除
+
+- `arch-deck`（方案演示稿）移出插件。需要演示稿时，直接让 AI 根据设计文档制作。
+
 ## [0.4.0-rc.19] - 2026-12-25
 
 ### 变更
@@ -62,6 +74,7 @@
 
 0.4.0-rc.14 之前的版本仅用于小范围试用，不再单独列出。
 
+[0.4.0-rc.20]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.19...v0.4.0-rc.20
 [0.4.0-rc.19]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.18...v0.4.0-rc.19
 [0.4.0-rc.18]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.17...v0.4.0-rc.18
 [0.4.0-rc.17]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.16...v0.4.0-rc.17

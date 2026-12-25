@@ -242,6 +242,6 @@
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
     "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
-    "at": { "type": "string", "pattern": "^(business|application|data|technology)/[a-z0-9-]+( R\\d+[a-z]?|「[^」]+」)$", "description": "business/automation R26，或没有编号的 application/control「规则」" }
+    "at": { "type": "string", "pattern": "^(business|application|data|technology)/[a-z0-9-]+( R\\d+[a-z]?|「[^」]+」)$", "description": "business/order R6，或没有编号的 application/payment「失败重试」" }
   }
 }

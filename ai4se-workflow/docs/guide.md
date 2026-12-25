@@ -211,6 +211,7 @@ codex plugin marketplace remove ai4se
 
 - 更早从本地目录安装的版本，插件集名称可能是 `ai4se-workflow-local`，请在上述命令中替换 `ai4se`。
 - 从 0.4.0-rc.17 起，入口技能 `flow-work-item` 改名为 `discuss-design-or-build-software-features-and-systems`。在自己的文档、提示词或脚本中引用过旧名称的，请一并修改。
+- 从 0.4.0-rc.20 起，`build-python-module` 改名为 `build-backend-module`，`arch-deck` 不再提供。引用过这两个名称的，请一并修改。
 - 项目中已有的文档不受影响。旧的 `brief.md` 工作记录仍可阅读，但不触发提醒；新的工作使用 `work.json`。
 
 ## 故障排查
