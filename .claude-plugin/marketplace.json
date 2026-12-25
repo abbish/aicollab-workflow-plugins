@@ -3,6 +3,7 @@
   "owner": {
     "name": "AI Collab"
   },
+  "description": "面向 Claude Code 与 Codex 的开源插件集，让 AI 按专业的软件工程方法协作。",
   "plugins": [
     {
       "name": "ai4se-workflow",
