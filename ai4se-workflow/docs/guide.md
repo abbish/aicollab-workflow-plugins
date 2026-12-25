@@ -50,7 +50,7 @@ docs/architecture/{application,data,technology,ui}/…   # 只建涉及的
 
 ## 安装
 
-命令见 [README](../README.md#快速开始)。发布仓库由 `python3 export.py release <新目录>` 生成：`ai4se-workflow/` 是两端共用的成品，各读自己的清单与 `hooks/<客户端>.json`；`.agents/plugins/marketplace.json` 与 `.claude-plugin/marketplace.json` 分别是两端的安装清单，来源名都是 `ai4se`。访问不了 GitHub 时，把生成的目录当来源，`marketplace add` 后面换成它的路径，其余一样；装好后保留这个目录。
+命令见 [README](../README.md#快速开始)。发布仓库由 `python3 export.py release <新目录>` 生成：`ai4se-workflow/` 是两端共用的成品，各读自己的清单与 `hooks/<客户端>.json`；`.agents/plugins/marketplace.json` 与 `.claude-plugin/marketplace.json` 分别是两端的安装清单，来源名都是 `aicollab`，对应整个仓库，不是插件名。访问不了 GitHub 时，把生成的目录当来源，`marketplace add` 后面换成它的路径，其余一样；装好后保留这个目录。
 
 Claude Code 只想在一个项目里用时，安装命令加 `--scope project` 或 `--scope local`；临时试用可以不安装：`python3 export.py claude <新目录>` 后以 `claude --plugin-dir <新目录>` 开会话。装完用 `/plugin` 核对版本、用 `/hooks` 查看三项钩子。
 
@@ -70,21 +70,37 @@ Claude Code 只想在一个项目里用时，安装命令加 `--scope project` �
 
 ### 停用、卸载与更新
 
-安装、启用或卸载属于当前用户，影响其他使用同一插件的会话；Claude Code 安装时加了 `--scope` 的只影响那个范围，更新与卸载也要带同一个 `--scope`。只停用不卸载时，用客户端的插件管理入口；Codex 也可以把 config.toml 里 `[plugins."ai4se-workflow@ai4se"]` 的 `enabled` 改为 `false`，0.180.0 没有 `codex plugin disable` 子命令。
+安装、启用或卸载属于当前用户，影响其他使用同一插件的会话；Claude Code 安装时加了 `--scope` 的只影响那个范围，更新与卸载也要带同一个 `--scope`。只停用不卸载时，用客户端的插件管理入口；Codex 也可以把 config.toml 里 `[plugins."ai4se-workflow@aicollab"]` 的 `enabled` 改为 `false`，0.180.0 没有 `codex plugin disable` 子命令。
 
 更新：
 
 ```sh
 # Codex
-codex plugin marketplace upgrade ai4se
-codex plugin add ai4se-workflow@ai4se
+codex plugin marketplace upgrade aicollab
+codex plugin add ai4se-workflow@aicollab
 
 # Claude Code
-claude plugin marketplace update ai4se
-claude plugin update ai4se-workflow@ai4se
+claude plugin marketplace update aicollab
+claude plugin update ai4se-workflow@aicollab
 ```
 
 卸载：
+
+```sh
+# Codex
+codex plugin remove ai4se-workflow@aicollab
+codex plugin marketplace remove aicollab
+
+# Claude Code
+claude plugin uninstall ai4se-workflow@aicollab
+claude plugin marketplace remove aicollab
+```
+
+更新或卸载后开新会话核对。Codex 更新会换缓存目录，要重新审阅钩子。
+
+来源是本地目录时，Codex 不能用 `marketplace upgrade`（会报不是 Git 来源）：生成新目录后，先按上面卸载，再从新目录安装。
+
+0.4.0-rc.14 及以前，来源名是 `ai4se`。改名后要换一次来源：先卸掉旧插件，移除来源 `ai4se`，再按 [README](../README.md#快速开始) 的命令添加 `aicollab` 并安装：
 
 ```sh
 # Codex
@@ -96,9 +112,7 @@ claude plugin uninstall ai4se-workflow@ai4se
 claude plugin marketplace remove ai4se
 ```
 
-更新或卸载后开新会话核对。Codex 更新会换缓存目录，要重新审阅钩子。
-
-来源是本地目录时，Codex 不能用 `marketplace upgrade`（会报不是 Git 来源）：生成新目录后，先按上面卸载，再从新目录安装。以前从本地目录装的旧版，来源名是 `ai4se-workflow-local`，把卸载命令里 `@` 后面和 `marketplace remove` 后面的 `ai4se` 换成它。
+更早从本地目录装的旧版，来源名是 `ai4se-workflow-local`，把上面 `@` 后面和 `marketplace remove` 后面的 `ai4se` 换成它。
 
 ## 压缩后接续
 
@@ -110,7 +124,7 @@ Agent Plugins 1.1.0 的 `SessionStart` 输入没有 source，标准根因此总�
 
 在源码包运行 `python3 -m unittest discover -s tests -v`，在临时项目里测试每种提醒的触发、只一次、静默与压缩恢复，以及两端导出。它不运行 AI，不能证明钩子在客户端里真的送达，也不能证明模型收到后照做；这两件事要在真实客户端里验证。
 
-`codex plugin list` 长时间没有返回时，多半是它在用 git 拉取远端插件市场而网络或 git 代理不通，与本插件无关；加 `--marketplace ai4se` 只看本插件的来源。
+`codex plugin list` 长时间没有返回时，多半是它在用 git 拉取远端插件市场而网络或 git 代理不通，与本插件无关；加 `--marketplace aicollab` 只看本插件的来源。
 
 该提醒而没有时，按顺序看：`/hooks` 里三项是否已信任；`work.py check` 能不能找到当前工作项（功能分支的名字里要有一段就是工作项 id）；`tier` 是不是 `feature` 或 `critical`（`change` 档不要求先有设计）；这一处是不是已经提醒过。手动运行可以看到结果与日志：
 

@@ -1,7 +1,10 @@
 {
-  "name": "ai4se",
+  "name": "aicollab",
   "owner": {
-    "name": "AI4SE"
+    "name": "AI Collab"
+  },
+  "interface": {
+    "displayName": "AI Collab"
   },
   "plugins": [
     {

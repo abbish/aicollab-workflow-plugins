@@ -1,4 +1,4 @@
-# AI Collaboration Workflow Plugins
+# AI Collab
 
 每个顶层目录是一个插件，目前只有 `ai4se-workflow`（AI4SE Workflow Plugin）。
 
@@ -6,21 +6,23 @@
 
 ## 安装
 
+`aicollab` 是这个仓库的来源名，添加一次即可，里面每个插件单独安装。
+
 Codex，在终端里执行：
 
 ```sh
 codex plugin marketplace add abbish/aicollab-workflow-plugins
-codex plugin add ai4se-workflow@ai4se
+codex plugin add ai4se-workflow@aicollab
 ```
 
 Claude Code，在终端里执行：
 
 ```sh
 claude plugin marketplace add abbish/aicollab-workflow-plugins
-claude plugin install ai4se-workflow@ai4se
+claude plugin install ai4se-workflow@aicollab
 ```
 
-以前按旧说明从本地目录装过的，先[卸载旧版](https://github.com/abbish/aicollab-workflow-plugins/blob/main/ai4se-workflow/docs/guide.md#停用卸载与更新)。
+以前从来源 `ai4se` 或本地目录装过的，先[卸载旧版](https://github.com/abbish/aicollab-workflow-plugins/blob/main/ai4se-workflow/docs/guide.md#停用卸载与更新)。
 
 ## 开始用
 
@@ -36,24 +38,24 @@ claude plugin install ai4se-workflow@ai4se
 
 ```sh
 # Codex
-codex plugin marketplace upgrade ai4se
-codex plugin add ai4se-workflow@ai4se
+codex plugin marketplace upgrade aicollab
+codex plugin add ai4se-workflow@aicollab
 
 # Claude Code
-claude plugin marketplace update ai4se
-claude plugin update ai4se-workflow@ai4se
+claude plugin marketplace update aicollab
+claude plugin update ai4se-workflow@aicollab
 ```
 
 卸载：
 
 ```sh
 # Codex
-codex plugin remove ai4se-workflow@ai4se
-codex plugin marketplace remove ai4se
+codex plugin remove ai4se-workflow@aicollab
+codex plugin marketplace remove aicollab
 
 # Claude Code
-claude plugin uninstall ai4se-workflow@ai4se
-claude plugin marketplace remove ai4se
+claude plugin uninstall ai4se-workflow@aicollab
+claude plugin marketplace remove aicollab
 ```
 
 更新后开新会话生效，Codex 会再请你审阅一次钩子。

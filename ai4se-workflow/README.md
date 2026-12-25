@@ -8,17 +8,17 @@
 
 ```sh
 codex plugin marketplace add abbish/aicollab-workflow-plugins
-codex plugin add ai4se-workflow@ai4se
+codex plugin add ai4se-workflow@aicollab
 ```
 
 Claude Code：
 
 ```sh
 claude plugin marketplace add abbish/aicollab-workflow-plugins
-claude plugin install ai4se-workflow@ai4se
+claude plugin install ai4se-workflow@aicollab
 ```
 
-以前从本地目录装过（来源名 `ai4se-workflow-local`）的，先按[停用、卸载与更新](docs/guide.md#停用卸载与更新)卸掉，不要两份同时启用。然后到**要工作的项目或空目录**开新会话。
+以前从来源 `ai4se` 或本地目录（`ai4se-workflow-local`）装过的，先按[停用、卸载与更新](docs/guide.md#停用卸载与更新)卸掉，不要两份同时启用。然后到**要工作的项目或空目录**开新会话。
 
 第一次启动会先问是否信任目录，再提示审阅三项钩子（Hooks need review）。在 `/plugins` 确认目标版本已启用，在 `/hooks` 确认同一插件来源的 `SessionStart`、`PostToolUse`、`Stop` 三项，由本人查看命令和源码后决定是否信任。看到技能不等于钩子会运行：没有信任时没有首轮引导和漏步提醒，技能照样能用。
 
