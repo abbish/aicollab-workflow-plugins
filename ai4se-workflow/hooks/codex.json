@@ -6,7 +6,8 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/hooks/next_step.py\" native",
-            "timeout": 10
+            "timeout": 10,
+            "statusMessage": "载入工作流指引与上次进度"
           }
         ]
       }
@@ -18,7 +19,8 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/hooks/next_step.py\" native",
-            "timeout": 10
+            "timeout": 10,
+            "statusMessage": "检查是否漏了工作步骤"
           }
         ]
       }
@@ -29,7 +31,8 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/hooks/next_step.py\" native",
-            "timeout": 10
+            "timeout": 10,
+            "statusMessage": "核对工作记录是否更新"
           }
         ]
       }

@@ -2,6 +2,12 @@
 
 本文件记录使用者能看到的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0-rc.19] - 2026-12-25
+
+### 变更
+
+- 三个钩子有了说明文字：ChatGPT 桌面应用的钩子列表中不再都显示为「Hook 1」，而是「1 - 载入工作流指引与上次进度」「1 - 检查是否漏了工作步骤」「1 - 核对工作记录是否更新」。钩子做的事没有变化。
+
 ## [0.4.0-rc.18] - 2026-12-25
 
 ### 变更
@@ -56,6 +62,7 @@
 
 0.4.0-rc.14 之前的版本仅用于小范围试用，不再单独列出。
 
+[0.4.0-rc.19]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.18...v0.4.0-rc.19
 [0.4.0-rc.18]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.17...v0.4.0-rc.18
 [0.4.0-rc.17]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.16...v0.4.0-rc.17
 [0.4.0-rc.16]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.15...v0.4.0-rc.16

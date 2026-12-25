@@ -1,6 +1,6 @@
 {
   "name": "ai4se-workflow",
-  "version": "0.4.0-rc.18",
+  "version": "0.4.0-rc.19",
   "description": "面向 AI 编程助手的软件工程工作流：从业务需求出发，引导 AI 完成业务建模、架构设计、实现、验证与交付。",
   "author": {
     "name": "AI Collab"
