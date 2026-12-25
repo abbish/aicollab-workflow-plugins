@@ -11,21 +11,13 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 
 `AGENTS.md` 是每个任务都会进入上下文的操作说明，作用是让 agent 少改错、少跑错命令、少做无效的搜索。每多一行，所有任务都要多读一行。本 skill 讲一条内容该不该进、进哪一份、何时删。
 
-## 何时用
-
-- 同一个错误反复出现，判断要不要沉淀、放到哪里。
-- 换用或升级模型后，清理旧规则。
-- 某一份 `AGENTS.md` 变长、与 `docs/` 重复，或几份之间互相重复、矛盾。
-- 新增了文档、目录或语言区，要更新「按任务查阅」或新建子目录的 `AGENTS.md`。
-- 评审一份 `AGENTS.md`。
-
 相邻的 skill：skill 的写法用 [agent-skill-authoring](../agent-skill-authoring/SKILL.md)；产品运行时给模型的提示词用 [agent-prompt-design](../agent-prompt-design/SKILL.md)；能由检查或测试拦住的错误用 [qa-regression](../qa-regression/SKILL.md)。
 
 ## 输入
 
 - 根目录的 `AGENTS.md`，以及要改的路径沿途更近的 `AGENTS.md`。
 - [通用工作流默认](../../docs/design/workflow.md) 的「规则、方法与检查的分工」与「检查的准入」。
-- 要沉淀的错误的出处：工作项 journal 里的记录，或评审意见。
+- 要沉淀的错误的出处：工作项的 `findings`，或评审意见。
 
 ## 一条内容放在哪里
 
@@ -38,7 +30,7 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 | 必须强制执行，而且机器能判定 | 检查，准入见 [通用工作流默认](../../docs/design/workflow.md)「检查的准入」（[qa-regression](../qa-regression/SKILL.md)） |
 | 当前工作的计划与状态 | 工作项，不进 `AGENTS.md` |
 | 一个 skill 何时用 | 该 skill 的 `description`；与兄弟 skill 的分界写在它的正文里（[agent-skill-authoring](../agent-skill-authoring/SKILL.md)「frontmatter」） |
-| 阶段之间怎么走：从哪个阶段来、下一步用哪个 skill | [flow-work-item](../flow-work-item/SKILL.md)「从成果选下一步」 |
+| 阶段之间怎么走：从哪个阶段来、下一步用哪个 skill | [flow-work-item](../flow-work-item/SKILL.md)「选下一步」 |
 
 一条规则既要提醒又要强制时，先看它是否满足检查的准入，满足就做成检查；已经由检查强制的，`AGENTS.md` 里不再复述。
 
@@ -74,10 +66,10 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 
 加：
 
-- 同一个错误出现第二次时才加。只出现一次的，记在工作项的 journal 里（[flow-work-item](../flow-work-item/SKILL.md) 的「收尾」）。
+- 同一个错误出现第二次时才加。只出现一次的，记在工作项的 `findings` 里（[flow-work-item](../flow-work-item/SKILL.md) 的「收尾」）。
 - 加之前先问它属于上表的哪一行，多数纠正其实应当是检查或文档。
 - 写成「什么情况下，做什么」。写不出触发条件的，是口号。
-- 提交信息写明出错的 agent、模型与 journal 出处，供以后按 [agent-eval](../agent-eval/SKILL.md) 对照删除。
+- 提交信息写明出错的 agent、模型与工作项，供以后按 [agent-eval](../agent-eval/SKILL.md) 对照删除。
 
 删：
 
@@ -106,7 +98,22 @@ description: "维护各级 AGENTS.md：判断一条内容该放根文件、子�
 
 ## 客户端怎么加载
 
-以实际客户端版本的官方说明及隔离加载证据为准：源文本、发现索引、正文读取、模型使用是四件事。不把某版本描述预算或目录扫描行为当永久事实。项目已有入口和插件入口只选一种；没有安装插件可直接读唯一正文，不复制另一份方法。硬约束写在会被目标客户端读取的项目入口或有效检查中，不仅藏在未读取的子目录。
+下表对照各客户端的官方文档核对过（2026 年 12 月）；会随版本变化，依赖其中一条做决定之前再核对一次，对不上的改掉。
+
+| 客户端 | 根目录到启动目录 | 启动目录以下的子目录 | skill |
+| ------ | ---------------- | -------------------- | ----- |
+| Claude Code | 启动时读 `CLAUDE.md`；目录里没有 `CLAUDE.md` 时读 `AGENTS.md` | 读写某个子目录里的文件时才加载那里的 `AGENTS.md`（那里没有 `CLAUDE.md` 时） | 从 `.claude/skills/` 与已启用的插件发现，不扫描 `.agents/skills/`；描述的列表预算约为上下文窗口的 1%，与用户级、插件的 skill 共用，超出时先丢最少调用的描述。git worktree 里没有 `.claude/skills` 时改读主检出的，可能是旧版本 |
+| Codex | 从仓库根到启动目录逐级拼接，合计上限 32 KiB | 不加载 | 从 `.agents/skills/`（启动目录到仓库根）与已启用的插件发现；预算约为上下文的 2%，超出时先缩短描述 |
+| GitHub Copilot | 读根 `AGENTS.md` | 用离所改文件最近的 `AGENTS.md` | 读 `.github/skills/`，VS Code 里也读 `.claude/skills/`、`.agents/skills/` |
+| 其他客户端 | 没有核对；交给它们的任务在提示词里写明要读的文件路径 | 同左 | 同左 |
+
+由此得出的做法：
+
+- 子目录的 `AGENTS.md` 只是加速：Codex 不读它，Claude Code 要碰到该区的文件才读。硬约束的出处不只放在子目录的文件里：写在根文件、`docs/` 或做成检查，子目录的文件可以再提醒；根文件「按任务查阅」指到各区的文件。
+- 每次对话常驻的只有根文件与全部 skill 的 `description`，其余按需读取。常驻的文本按「一条内容放在哪里」各管一件事，不互相复述。
+- 项目只维护 `AGENTS.md` 时不再新增 `CLAUDE.md`：有它时 Claude Code 就不读同目录的 `AGENTS.md`。
+- 同一份 skill 要给两个客户端用时只留一份正文，`.claude/skills` 与 `.agents/skills` 用链接指向它；链接要在仓库里，新检出才会带上。
+- 源文本存在、出现在技能列表、正文被读到、模型照着做，是四件不同的事，不互相冒充。
 
 ## 停止与回退
 

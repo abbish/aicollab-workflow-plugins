@@ -13,14 +13,6 @@ description: "评估一次改动是否真的改变了 Agent 的行为：为提�
 
 先确认目标宿主是否能运行及取得公开动作证据；可用时做同条件真实模型对照。技能对照读 [对应参考](references/skill-comparison.md)，没有授权或可用执行者时交协调者，不自行启动。
 
-## 何时用
-
-- 改动了模型读到的内容，要判断行为是否真的变了。
-- 要说明一次或几次运行能支持什么结论。
-- Agent 的行为出错，要定位原因出在哪一层。
-- 评估目标项目的 skill 是否有效（[agent-skill-authoring](../agent-skill-authoring/SKILL.md) 的「验证」）。
-- 模型升级之后重新评估。
-
 相邻的 skill：确定性代码的验证用 [qa-verify](../qa-verify/SKILL.md)，故障排查用 [qa-diagnose](../qa-diagnose/SKILL.md)，把已确认的风险沉淀为长期测试用 [qa-regression](../qa-regression/SKILL.md)；写被评估的内容本身用 [agent-prompt-design](../agent-prompt-design/SKILL.md)、[agent-tool-design](../agent-tool-design/SKILL.md)、[agent-skill-authoring](../agent-skill-authoring/SKILL.md)。
 
 ## 输入
@@ -120,8 +112,8 @@ description: "评估一次改动是否真的改变了 Agent 的行为：为提�
 
 ## 产出
 
-- 结论写进工作项 journal 的「验证」。
-- 对照的设计与结果比较长时写进 `research.md`；原始记录放 `scratch/`，不提交（目标项目的工作项记录规范）。
+- 结论写进 `work.json` 的 `acceptance`，长的对照写进 `research.md`。
+- 对照的设计与结果比较长时写进 `research.md`；原始记录放 `scratch/`，不提交（目标项目的工作记录规范，没有时按[工作记录](../../docs/design/work-items.md)）。
 
 ## 完成条件
 

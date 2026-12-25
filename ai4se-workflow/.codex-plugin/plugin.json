@@ -1,0 +1,11 @@
+{
+  "name": "ai4se-workflow",
+  "version": "0.4.0-rc.14",
+  "description": "从业务建模到四视图设计、实现、验证与交付的完整方法，漏掉一步时提醒一次。",
+  "license": "MIT",
+  "interface": {
+    "displayName": "AI4SE Workflow Plugin"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json"
+}

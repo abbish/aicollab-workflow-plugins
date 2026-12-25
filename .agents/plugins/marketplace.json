@@ -1,0 +1,20 @@
+{
+  "name": "ai4se",
+  "owner": {
+    "name": "AI4SE"
+  },
+  "plugins": [
+    {
+      "name": "ai4se-workflow",
+      "source": {
+        "source": "local",
+        "path": "./ai4se-workflow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

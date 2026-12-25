@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "工作项的当前状态 work.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "title", "tier", "status", "goal", "acceptance", "stages", "now"],
+  "properties": {
+    "v": { "const": 1 },
+    "id": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}-[a-z0-9-]+$", "description": "与目录名相同" },
+    "title": { "$ref": "#/$defs/text" },
+    "tier": { "enum": ["inquiry", "change", "feature", "critical"] },
+    "status": { "enum": ["active", "paused", "done", "dropped"] },
+    "features": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "功能地图条目的 id，没有功能地图的项目不写" },
+    "owner": { "$ref": "#/$defs/text", "description": "负责这项工作的人，写代码托管上的用户名；AI 不算" },
+    "goal": { "$ref": "#/$defs/text", "description": "谁因此能做成什么，不写做法" },
+    "not_doing": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "allowed": {
+      "type": "array",
+      "description": "用户批准过的不可逆动作",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["what", "undo", "said", "date", "ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/text", "description": "在哪里批准的：会话号、消息或 PR 链接" },
+          "what": { "$ref": "#/$defs/text", "description": "动作与范围" },
+          "undo": { "$ref": "#/$defs/text", "description": "怎么恢复；恢复不了就写明" },
+          "said": { "$ref": "#/$defs/text", "description": "用户的原话；没有原话就是没有批准" },
+          "date": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["what", "result"],
+        "properties": {
+          "what": { "$ref": "#/$defs/text", "description": "能判断是否达成的一句话，用使用者看得见的结果写" },
+          "result": { "enum": ["todo", "pass", "fail", "unverified"] },
+          "covers": { "type": "array", "items": { "$ref": "#/$defs/at" }, "description": "这一条证明了哪些文档条目，与 changes 的 at 同一写法" },
+          "how": { "$ref": "#/$defs/text", "description": "实际跑的命令或操作，与看到的结果；unverified 写原因" },
+          "commit": { "$ref": "#/$defs/commit", "description": "得到这个结果时的提交；被验证的改动还没提交时不写，不编" },
+          "by": { "$ref": "#/$defs/text", "description": "谁验的：AI 写客户端与模型，人写用户名" }
+        },
+        "allOf": [
+          { "if": { "properties": { "result": { "const": "pass" } } }, "then": { "required": ["how"] } },
+          { "if": { "properties": { "result": { "enum": ["fail", "unverified"] } } }, "then": { "required": ["how"] } }
+        ]
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "state"],
+        "properties": {
+          "name": { "enum": ["research", "business", "application", "data", "technology", "ui", "plan", "build", "verify", "ship"] },
+          "state": { "enum": ["todo", "doing", "done", "skipped"] },
+          "out": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "产出的文件路径" },
+          "why": { "$ref": "#/$defs/text", "description": "skipped 的理由" },
+          "user": { "enum": ["waiting", "confirmed"], "description": "waiting 在等用户同意；confirmed 用户已同意；不写就是没有用户确认" },
+          "said": { "$ref": "#/$defs/text", "description": "confirmed 时用户的原话，照抄，不概括" }
+        },
+        "allOf": [
+          { "if": { "properties": { "state": { "const": "skipped" } } }, "then": { "required": ["why"] } },
+          { "if": { "properties": { "user": { "const": "confirmed" } }, "required": ["user"] }, "then": { "required": ["said"] } },
+          { "if": { "properties": { "name": { "enum": ["business", "ui"] }, "state": { "const": "done" } } }, "then": { "required": ["out"] } }
+        ]
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "这次新增、修改、删除的四个视图的条目；规范、AGENTS.md 与 skill 的改动不写，看 git",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at", "state"],
+        "properties": {
+          "at": { "$ref": "#/$defs/at" },
+          "what": { "$ref": "#/$defs/text", "description": "一句话：变成了什么" },
+          "state": { "enum": ["planned", "written", "built", "removed", "later"], "description": "removed 条目与对应代码都已删；planned 还没写进文档；written 文档已写、代码没做；built 代码与文档一致；later 这次不做，已登记到功能地图" }
+        }
+      }
+    },
+    "batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["what", "check", "state"],
+        "properties": {
+          "what": { "$ref": "#/$defs/text" },
+          "check": { "$ref": "#/$defs/text", "description": "能证明这一批成立的最小命令或场景" },
+          "undo": { "$ref": "#/$defs/text", "description": "回退提交不够时才写" },
+          "state": { "enum": ["todo", "doing", "done"], "description": "check 通过才是 done，代码写完还没通过是 doing" },
+          "pr": { "type": "integer" }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["by", "what", "date"],
+        "properties": {
+          "by": { "enum": ["user", "agent"] },
+          "what": { "$ref": "#/$defs/text" },
+          "date": { "type": "string", "format": "date" },
+          "said": { "$ref": "#/$defs/text", "description": "用户的原话；转达来的、没有原话的不写，在 why 注明由谁转达" },
+          "why": { "$ref": "#/$defs/text" },
+          "instead": { "$ref": "#/$defs/text", "description": "另一种选择，与选了它会怎样" },
+          "at": { "$ref": "#/$defs/text", "description": "写进了哪份文档" }
+        },
+        "if": { "properties": { "by": { "const": "agent" } } },
+        "then": { "required": ["why", "instead"] },
+        "else": { "anyOf": [{ "required": ["said"] }, { "required": ["why"] }] }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "还在等用户回答的；答完移到 decisions",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ask", "options", "blocks"],
+        "properties": {
+          "ask": { "$ref": "#/$defs/text" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "description": "推荐的放第一个",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pick", "then"],
+              "properties": {
+                "pick": { "$ref": "#/$defs/text" },
+                "then": { "$ref": "#/$defs/text", "description": "选了它，用户会看到什么" }
+              }
+            }
+          },
+          "blocks": { "type": "boolean", "description": "true：不回答就不能继续；false：先按第一个做" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "诊断、走查与没有 PR 的评审发现的问题；有 PR 的写在 PR 评论里",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "what", "state"],
+        "properties": {
+          "from": { "enum": ["diagnose", "ux", "review", "verify"] },
+          "what": { "$ref": "#/$defs/text", "description": "谁在什么情况下遇到什么" },
+          "repro": { "$ref": "#/$defs/text", "description": "能重做的步骤或命令" },
+          "cause": { "$ref": "#/$defs/text" },
+          "sure": { "enum": ["proven", "inferred", "guess"], "description": "原因有多确定" },
+          "ruled_out": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "排除了什么，凭什么" },
+          "fix": { "$ref": "#/$defs/text" },
+          "state": { "enum": ["open", "fixed", "wont_fix"] }
+        },
+        "dependentRequired": { "cause": ["sure"] }
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "description": "每一轮评审一条，不删不改；意见全文在 ref",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["of", "by", "verdict", "date", "ref"],
+        "properties": {
+          "of": { "enum": ["plan", "code", "acceptance"] },
+          "by": { "$ref": "#/$defs/text", "description": "AI 写客户端与模型，人写用户名" },
+          "verdict": { "enum": ["pass", "changes", "to_human"] },
+          "commit": { "$ref": "#/$defs/commit", "description": "评审的是哪个提交；还没提交时不写" },
+          "date": { "type": "string", "format": "date" },
+          "ref": { "$ref": "#/$defs/text", "description": "PR 评论的链接，或对话的会话号" }
+        }
+      }
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["how", "date"],
+        "properties": {
+          "how": { "enum": ["reviewed", "user_confirmed", "direct"] },
+          "pr": { "type": "integer" },
+          "date": { "type": "string", "format": "date" },
+          "said": { "$ref": "#/$defs/text", "description": "user_confirmed 时用户的原话" }
+        },
+        "if": { "properties": { "how": { "const": "user_confirmed" } } },
+        "then": { "required": ["said"] },
+        "else": { "if": { "properties": { "how": { "const": "reviewed" } } }, "then": { "required": ["pr"] } }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "what"],
+        "properties": {
+          "kind": { "enum": ["not_done", "unverified", "risk"] },
+          "what": { "$ref": "#/$defs/text", "description": "对使用者的影响" }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" },
+      "description": "代码、文档与 git 里查不到，而接手的人不知道就会做错的事实"
+    },
+    "try": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open", "steps"],
+      "properties": {
+        "open": { "$ref": "#/$defs/text", "description": "入口地址或命令" },
+        "as": { "$ref": "#/$defs/text", "description": "用哪个测试账号；不写密码" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" }, "description": "做什么、应看到什么" }
+      }
+    },
+    "now": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["next"],
+      "properties": {
+        "next": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "按顺序，第一条就是接手后先做的；做完为空" },
+        "waiting": { "$ref": "#/$defs/text", "description": "在等谁的什么；没有就不写" }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "at": { "type": "string", "pattern": "^(business|application|data|technology)/[a-z0-9-]+( R\\d+[a-z]?|「[^」]+」)$", "description": "business/automation R26，或没有编号的 application/control「规则」" }
+  }
+}

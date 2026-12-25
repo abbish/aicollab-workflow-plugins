@@ -1,0 +1,12 @@
+{
+  "name": "ai4se",
+  "owner": {
+    "name": "AI4SE"
+  },
+  "plugins": [
+    {
+      "name": "ai4se-workflow",
+      "source": "./ai4se-workflow"
+    }
+  ]
+}
