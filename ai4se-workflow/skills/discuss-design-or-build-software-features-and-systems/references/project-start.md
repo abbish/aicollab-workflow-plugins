@@ -5,7 +5,7 @@
 ```text
 docs/work/<日期>-<主题>/
 ├── work.json        # 必有：当前状态，直接改写，不追加
-├── design.md        # 有方案要比较，或用户要看方案时
+├── design.md        # 定范围、有方案要比较，或用户要看方案时
 └── research.md      # 做了选型或技术验证时
 docs/architecture/
 ├── business/<域>.md # 业务模型与规则，规则原文只在这里
@@ -26,13 +26,16 @@ docs/architecture/
   "tier": "feature",
   "status": "active",
   "goal": "一个人能随手记下支出，随时知道这个月花了多少",
-  "not_doing": ["多人共用", "导入银行账单"],
+  "not_doing": [
+    { "what": "导入银行账单", "said": "导入先不用，我手记就行" }
+  ],
   "acceptance": [
     { "what": "记两笔 12.50 和 7.30，合计显示 19.80，重启后还在", "covers": ["business/expense R1"], "result": "todo" },
     { "what": "金额填 0 或负数时不保存，并说明原因", "covers": ["business/expense R2"], "result": "todo" }
   ],
   "stages": [
-    { "name": "business", "state": "doing", "out": ["docs/architecture/business/expense.md"] },
+    { "name": "business", "state": "done", "out": ["docs/architecture/business/expense.md"] },
+    { "name": "scope", "state": "done", "out": ["docs/work/2026-01-15-expense-book/design.md"], "user": "confirmed", "said": "就按你推荐的，导入先不用，我手记就行" },
     { "name": "application", "state": "skipped", "why": "只有一个模块" },
     { "name": "data", "state": "todo" },
     { "name": "technology", "state": "todo" },
@@ -49,7 +52,7 @@ docs/architecture/
     { "by": "user", "date": "2026-01-15", "what": "删错了要能找回来", "said": "删了最好能撤销" },
     { "by": "agent", "date": "2026-01-15", "what": "数据存在本机一个文件里", "why": "一个人用，备份就是复制文件", "instead": "存浏览器：清缓存就没了" }
   ],
-  "now": { "next": ["给用户看记两笔、合计 19.80 的例子", "定下一笔支出存哪些字段", "做能记一笔并看到合计的第一版"] }
+  "now": { "next": ["定下一笔支出存哪些字段", "先做通记一笔并看到合计", "补上删除后撤销"] }
 }
 ```
 
@@ -57,9 +60,10 @@ docs/architecture/
 
 ## 容易写错的
 
-- **答应的事当场写。** 对话里答应用户的每一件，立刻写成一条 `acceptance`；不做的写进 `not_doing`。只留在对话里的，压缩之后就没有了。
+- **答应的事当场写。** 对话里答应用户的每一件，立刻写成一条 `acceptance`；他同意不做的写进 `not_doing`，`said` 照抄原话。你觉得可以不做的是提议，先问；没选的技术做法写进 `decisions`。只留在对话里的，压缩之后就没有了。
 - `result` 只写真的发生过的：`pass` 要有 `how`（跑了什么、看到什么）；没跑、只跑了一部分、用替身跑的写 `unverified` 和原因。改动已提交的写 `commit`，没提交的不写，不编。
-- `stages`：`change` 只列 `build`、`verify`、`ship`；`inquiry` 只列 `research`；`feature` 与 `critical` 九步都列，不需要的写 `skipped` 和 `why`。`done` 的 `out` 指向真实存在的文件。
+- `stages`：`change` 只列 `build`、`verify`、`ship`；`inquiry` 只列 `research`；`feature` 与 `critical` 十步都列，不需要的写 `skipped` 和 `why`。`done` 的 `out` 指向真实存在的文件。
+- `scope` 是用户定的这次做到哪，`done` 一定有他的原话。只有三种情况写 `skipped` 和 `why`：没有使用者能感到的取舍（纯技术底座），范围由人转达、拿不到原话，或记录建得比这一步早。它会列在 PR 里。
 - `user` 只在两种时候写：`waiting` 在等用户同意；`confirmed` 用户已同意，`said` 照抄他的原话，不概括。其余不写，就是没有用户确认。
 - 用户的原话只写真的说过的。AI 定的写 `why` 与 `instead`。
 - 规则、接口与数据的定义只写在架构文档里，`changes` 与 `covers` 用位置指过去：有编号的写 `business/expense R1`，没有的写标题 `application/modules「依赖」`。

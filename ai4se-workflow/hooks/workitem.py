@@ -18,6 +18,7 @@ RECORDS = (".agents/work", "docs/work")
 STEPS = {
     "research": "flow-research",
     "business": "arch-business",
+    "scope": ENTRY,
     "application": "arch-application",
     "data": "arch-data",
     "technology": "arch-technology",
@@ -27,7 +28,7 @@ STEPS = {
     "verify": "qa-verify",
     "ship": "flow-ship",
 }
-DESIGN = ("business", "application", "data", "technology", "ui", "plan")
+DESIGN = ("business", "scope", "application", "data", "technology", "ui", "plan")
 DELIVER = ("build", "verify", "ship")
 REQUIRED = {"inquiry": ("research",), "change": DELIVER}  # 其余档位是 DESIGN 加 DELIVER。
 CODE = re.compile(
@@ -129,7 +130,9 @@ class Work:
             out = [str(path) for path in listed(stage.get("out"))]
             places = (self.root, self.folder)
             lost = [path for path in out if not any((p / path).exists() for p in places)]
-            if stage.get("state") == "todo":
+            if name == "scope" and stage.get("state") in ("todo", "doing"):
+                found[name] = "用户还没定这次做到哪，先问他，答了再写代码"
+            elif stage.get("state") == "todo":
                 found[name] = "还没做"
             elif stage.get("state") == "done" and lost:
                 found[name] = "写了 done，但 out 里的文件不存在"

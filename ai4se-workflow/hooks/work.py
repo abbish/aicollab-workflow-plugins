@@ -86,7 +86,18 @@ def gaps(work: Work) -> str:
         n for n, s in made.items() if s["state"] == "done" and s.get("user") != "confirmed"
     ]
     left += [f"没有用户确认：{'、'.join(unconfirmed)}"] if unconfirmed else []
-    return bullets([*left, *(f"不做：{item}" for item in work.data.get("not_doing", []))])
+    scope = work.stages().get("scope", {"state": "done", "user": "confirmed"})
+    if scope["state"] == "skipped":
+        left.append(f"没有让用户定这次做到哪：{scope['why']}")
+    elif scope.get("user") != "confirmed":
+        left.append("这次做到哪还没有经用户同意")
+    return bullets([*left, *map(excluded, work.data.get("not_doing", []))])
+
+
+def excluded(item: str | dict[str, Any]) -> str:
+    if isinstance(item, str):
+        return f"不做：{item}（没有记录是谁定的）"
+    return f"不做：{item['what']}（用户：「{item['said']}」）"
 
 
 def pr(work: Work) -> str:
@@ -207,7 +218,8 @@ def events(data: dict[str, Any]) -> dict[str, str]:
     found = {"工作项": STATUSES.get(str(data.get("status")), "状态不明")}
     for row in rows("stages"):
         done = {"done": "做完", "skipped": "跳过"}.get(str(row.get("state")), "")
-        found[f"{STEPS.get(str(row.get('name')), '')} 这一步"] = done
+        step = "定范围" if row.get("name") == "scope" else STEPS.get(str(row.get("name")), "")
+        found[f"{step} 这一步"] = done
     for row in rows("acceptance"):
         result = str(row.get("result"))
         found[f"验收「{row.get('what')}」"] = "" if result == "todo" else RESULTS.get(result, "")

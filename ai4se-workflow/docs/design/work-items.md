@@ -19,7 +19,7 @@
 docs/work/<YYYY-MM-DD>-<slug>/   # 项目已经在用 .agents/work/ 时放那里
 ├── work.json     # 必有：当前状态
 ├── record.md     # 收尾时由命令生成的一页工作记录，给人读，不手改
-├── design.md     # 有方案要比较，或用户要看方案时：参考对照、画面、没选的方案、走查与依赖
+├── design.md     # 定范围、有方案要比较，或用户要看方案时：范围、参考对照、画面、没选的方案、走查与依赖
 ├── research.md   # 做了选型或技术验证时：问题、候选、证据、建议
 └── scratch/      # 截图、日志、原型与技术验证的代码，不提交
 ```
@@ -38,7 +38,7 @@ docs/work/<YYYY-MM-DD>-<slug>/   # 项目已经在用 .agents/work/ 时放那里
 | `v`、`id`、`title` | 固定为 1；与目录名相同；一句话的主题 |
 | `tier`、`status` | 档位（见[通用工作流默认](workflow.md)「档位」）；`active`、`paused`、`done`、`dropped` |
 | `features`、`owner` | 功能地图条目的 id，没有功能地图的不写；负责的人，AI 不算 |
-| `goal`、`not_doing` | 谁因此能做成什么，不写做法；明确不做的 |
+| `goal`、`not_doing` | 谁因此能做成什么，不写做法；用户同意这次不做的，`said` 照抄他的原话。没选的技术做法写进 `decisions` |
 | `acceptance` | 每条一句能判断的结果，用使用者看得见的话写；`result` 是 `todo`、`pass`、`fail`、`unverified`；`how` 是实际跑的命令或操作与看到的结果，`unverified` 写原因；`covers` 写证明了哪些文档条目 |
 | `stages` | 每一步 `todo`、`doing`、`done`、`skipped`；`out` 是产出的文件；`skipped` 写 `why`；`user` 只在等用户同意或用户已同意时写 |
 | `changes` | 这次动了四个视图的哪几条，规范、`AGENTS.md`、技能的改动不写，看 git：`planned` 还没写进文档，`written` 文档写了代码没做，`built` 两边一致，`removed` 文档与代码都已删，`later` 这次不做、已登记 |
@@ -55,8 +55,9 @@ docs/work/<YYYY-MM-DD>-<slug>/   # 项目已经在用 .agents/work/ 时放那里
 
 - **条目的位置**只有两种写法：有编号的写 `business/order R6`，没有的写标题 `application/payment「失败重试」`。规则、接口与数据的定义只在长期文档里，这里用位置指过去，不抄内容。
 - **`commit`**：被验证的改动已提交的写提交号；还没提交的不写、不编，提交后补上，合入时还没有的会被提醒。
-- **`user`**：只有两个取值。`waiting` 在等同意，只用于不可逆动作和用户点名要先看的；`confirmed` 已同意，`said` 照抄原话，不概括。不写就是没有用户确认，汇报时列出。给用户看过什么不登记。
-- **答应的事当场写。** 对话里答应用户的每一件，立刻写成一条 `acceptance`；不做的写进 `not_doing`。
+- **`user`**：只有两个取值。`waiting` 在等同意，只用于范围、不可逆动作和用户点名要先看的；`confirmed` 已同意，`said` 照抄原话，不概括。不写就是没有用户确认，汇报时列出。给用户看过什么不登记。
+- **`scope`**：用户定的这次做到哪，地图写在 `design.md`「范围」。`done` 一定带他的原话；他明说范围也由 AI 定的，写那一句。纯技术底座、由人转达拿不到原话、记录早于这一步的，写 `skipped` 和 `why`，会列在 PR 里。
+- **答应的事当场写。** 对话里答应用户的每一件，立刻写成一条 `acceptance`；他同意不做的写进 `not_doing`。
 - **步骤状态与用户的决定更新两次。** 写正式代码前、交付前各一次，对照对话逐条补齐 `stages` 与 `decisions`。
 - 用户的原话只写真的说过的，不补造。
 
@@ -66,7 +67,7 @@ docs/work/<YYYY-MM-DD>-<slug>/   # 项目已经在用 .agents/work/ 时放那里
 | ---- | -------- |
 | `inquiry` | `research` |
 | `change` | `build`、`verify`、`ship` |
-| `feature`、`critical` | `business`、`application`、`data`、`technology`、`ui`、`plan`、`build`、`verify`、`ship` |
+| `feature`、`critical` | `business`、`scope`、`application`、`data`、`technology`、`ui`、`plan`、`build`、`verify`、`ship` |
 
 ## 命令
 

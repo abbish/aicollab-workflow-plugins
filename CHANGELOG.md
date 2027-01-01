@@ -2,6 +2,19 @@
 
 本文件记录使用者能看到的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0-rc.21] - 2026-12-29
+
+### 变更
+
+- **这次做到哪由你定**：此前 AI 会自行按最小版本写验收，把没做的列为「不做」。现在新系统和新功能在业务谈清之后，AI 用用户故事地图列出办完整件事的步骤，给出推荐和不做的后果，问你一次再往下设计。你说「你定就行」时也会问；明确说范围也由 AI 定，或已经写明做哪些、不做哪些时不再问。
+- 默认做你要的全部。中途做不完、做不通，AI 要先问你，不能自行缩小。「最薄的一条路径」只用来安排施工的先后。
+- 独立评审会核对范围：少做的内容没有你同意的原话，要求修改。
+
+### 新增
+
+- 工作记录增加 `scope` 步骤，记下你确定范围时的原话；`not_doing` 的每一项可以写明你的原话。以前的写法仍然有效。
+- 还没定范围就开始写代码时，提醒 AI 一次。
+
 ## [0.4.0-rc.20] - 2026-12-25
 
 ### 变更
@@ -74,6 +87,7 @@
 
 0.4.0-rc.14 之前的版本仅用于小范围试用，不再单独列出。
 
+[0.4.0-rc.21]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.20...v0.4.0-rc.21
 [0.4.0-rc.20]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.19...v0.4.0-rc.20
 [0.4.0-rc.19]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.18...v0.4.0-rc.19
 [0.4.0-rc.18]: https://github.com/abbish/aicollab-workflow-plugins/compare/v0.4.0-rc.17...v0.4.0-rc.18

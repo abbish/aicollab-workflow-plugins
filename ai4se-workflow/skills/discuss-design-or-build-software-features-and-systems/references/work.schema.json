@@ -13,7 +13,24 @@
     "features": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "功能地图条目的 id，没有功能地图的项目不写" },
     "owner": { "$ref": "#/$defs/text", "description": "负责这项工作的人，写代码托管上的用户名；AI 不算" },
     "goal": { "$ref": "#/$defs/text", "description": "谁因此能做成什么，不写做法" },
-    "not_doing": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "not_doing": {
+      "type": "array",
+      "description": "用户同意不做的；只写一句话的是旧写法，看不出是谁定的",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["what", "said"],
+            "properties": {
+              "what": { "$ref": "#/$defs/text", "description": "不做什么" },
+              "said": { "$ref": "#/$defs/text", "description": "用户同意不做的原话" }
+            }
+          },
+          { "$ref": "#/$defs/text" }
+        ]
+      }
+    },
     "allowed": {
       "type": "array",
       "description": "用户批准过的不可逆动作",
@@ -57,7 +74,7 @@
         "additionalProperties": false,
         "required": ["name", "state"],
         "properties": {
-          "name": { "enum": ["research", "business", "application", "data", "technology", "ui", "plan", "build", "verify", "ship"] },
+          "name": { "enum": ["research", "business", "scope", "application", "data", "technology", "ui", "plan", "build", "verify", "ship"] },
           "state": { "enum": ["todo", "doing", "done", "skipped"] },
           "out": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "产出的文件路径" },
           "why": { "$ref": "#/$defs/text", "description": "skipped 的理由" },
@@ -67,6 +84,7 @@
         "allOf": [
           { "if": { "properties": { "state": { "const": "skipped" } } }, "then": { "required": ["why"] } },
           { "if": { "properties": { "user": { "const": "confirmed" } }, "required": ["user"] }, "then": { "required": ["said"] } },
+          { "if": { "properties": { "name": { "const": "scope" }, "state": { "const": "done" } } }, "then": { "required": ["user", "said"], "properties": { "user": { "const": "confirmed" } } } },
           { "if": { "properties": { "name": { "enum": ["business", "ui"] }, "state": { "const": "done" } } }, "then": { "required": ["out"] } }
         ]
       }
